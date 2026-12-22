@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>مرغداری طوسکلا | سامانه مدیریت و حسابداری</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #047857;
+      --primary-dark: #065f46;
+      --primary-light: #d1fae5;
+      --accent: #0ea5e9;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --info: #2563eb;
+      --info-bg: #dbeafe;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: Vazirmatn, Tahoma, "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      font-size: 14px; line-height: 1.65;
+    }
+    button, input, select, textarea {
+      font-family: inherit; font-size: 14px;
+    }
+    .hidden { display: none !important; }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, #065f46, #022c22 75%);
+    }
+    .login-card {
+      width: 100%; max-width: 400px;
+      background: #fff; border-radius: 24px;
+      padding: 28px 22px; box-shadow: 0 24px 50px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .brand-badge {
+      width: 66px; height: 66px; margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #059669, #065f46);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; box-shadow: 0 8px 20px rgba(5,150,105,0.35);
+    }
+    .login-title { margin: 0; font-size: 22px; font-weight: 800; color: #0f172a; }
+    .login-sub { margin: 4px 0 22px; font-size: 13px; color: var(--muted); }
+    .field { text-align: right; margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .input-box { position: relative; display: flex; align-items: center; }
+    .input, select.input, textarea.input {
+      width: 100%; padding: 11px 13px;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      background: #fff; color: var(--text); outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(4,120,87,0.12); }
+    .eye-btn {
+      position: absolute; left: 10px; background: none; border: none;
+      color: var(--muted); cursor: pointer; padding: 4px; display: flex;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: none; border-radius: 12px; padding: 11px 16px;
+      font-weight: 700; cursor: pointer; transition: transform .08s, opacity .15s, background .15s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--primary-dark); border: 1.5px solid #a7f3d0; }
+    .btn-outline:hover { background: #ecfdf5; }
+    .btn-soft { background: #f1f5f9; color: #334155; }
+    .btn-soft:hover { background: #e2e8f0; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-warn { background: var(--warn-bg); color: var(--warn); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-full { width: 100%; }
+    .login-err {
+      background: var(--danger-bg); color: var(--danger);
+      border-radius: 10px; padding: 9px 12px; font-size: 12.5px;
+      margin-bottom: 12px; font-weight: 600;
+    }
+    .hint-box {
+      margin-top: 14px; background: #f8fafc; border: 1px dashed #cbd5e1;
+      border-radius: 11px; padding: 9px 11px; font-size: 12px; color: #475569;
+    }
+    .sync-status-line {
+      margin-top: 14px; font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: #94a3b8; }
+    .dot.online { background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+    .dot.syncing { background: #f59e0b; }
+    .dot.error { background: #ef4444; }
+
+    /* App Layout */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #fff; padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .topbar-row {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand-inline { display: flex; align-items: center; gap: 10px; }
+    .brand-mini {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-inline h1 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.2; }
+    .brand-inline small { font-size: 11.5px; opacity: 0.9; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .top-btn {
+      background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .top-btn:hover { background: rgba(255,255,255,0.25); }
+
+    .cycle-bar {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .cycle-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .cycle-select-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cycle-select {
+      padding: 7px 11px; border-radius: 10px; border: 1.5px solid var(--border);
+      font-weight: 700; color: var(--primary-dark); background: #f8fafc;
+    }
+
+    /* Navigation Tabs */
+    .tabs-bar {
+      background: #fff; border-bottom: 1px solid var(--border);
+      position: sticky; top: 62px; z-index: 30;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tabs-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; gap: 4px; padding: 8px 12px; white-space: nowrap;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px 13px; border-radius: 10px; font-weight: 700; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all .15s;
+    }
+    .tab-btn.active { background: var(--primary-light); color: var(--primary-dark); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px 14px 70px; }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 11px; margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+      position: relative; overflow: hidden;
+    }
+    .kpi::before {
+      content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 4px;
+      background: var(--primary);
+    }
+    .kpi.kpi-blue::before { background: var(--info); }
+    .kpi.kpi-red::before { background: var(--danger); }
+    .kpi.kpi-amber::before { background: var(--warn); }
+    .kpi.kpi-purple::before { background: #7c3aed; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin: 4px 0 2px; color: var(--text); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 13px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { margin: 0; font-size: 15.5px; font-weight: 800; color: #0f172a; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+
+    /* Forms */
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    .form-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 16px;
+    }
+    .form-box h4 { margin: 0 0 11px; font-size: 14px; color: var(--primary-dark); }
+    .sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sub-tab {
+      border: 1.5px solid var(--border); background: #fff; color: #475569;
+      padding: 7px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .sub-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 580px; }
+    th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: #f8fafc; color: #475569; font-weight: 800; white-space: nowrap; }
+    tr:hover td { background: #fcfdfd; }
+    .empty-row { text-align: center; color: var(--muted); padding: 24px !important; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-green { background: #d1fae5; color: #065f46; }
+    .b-red { background: #fee2e2; color: #b91c1c; }
+    .b-amber { background: #fef3c7; color: #b45309; }
+    .b-blue { background: #dbeafe; color: #1d4ed8; }
+    .b-gray { background: #e2e8f0; color: #334155; }
+
+    .thumb-img {
+      width: 38px; height: 38px; object-fit: cover; border-radius: 7px;
+      border: 1px solid var(--border); cursor: pointer; vertical-align: middle;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; overflow-y: auto;
+    }
+    .modal {
+      width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+      background: #fff; border-radius: 18px; padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .close-x {
+      background: #f1f5f9; border: none; width: 32px; height: 32px;
+      border-radius: 8px; font-size: 18px; cursor: pointer; color: #334155;
+    }
+    .code-box {
+      direction: ltr; text-align: left;
+      background: #0f172a; color: #e2e8f0;
+      padding: 12px; border-radius: 10px; font-family: monospace; font-size: 11.5px;
+      overflow-x: auto; white-space: pre; margin: 8px 0 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 200; background: #0f172a; color: #fff;
+      padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25); opacity: 0; pointer-events: none;
+      transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Charts */
+    .chart-box { width: 100%; overflow-x: auto; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12.5px; }
+    .bar-label { width: 110px; flex-shrink: 0; font-weight: 700; color: #334155; }
+    .bar-track { flex: 1; background: #e2e8f0; height: 14px; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width .3s; }
+    .bar-num { width: 115px; text-align: left; font-weight: 700; font-size: 12px; color: #0f172a; }
+
+    .readonly-banner {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Print */
+    @media print {
+      .topbar, .tabs-bar, .no-print, .cycle-bar .btn, .form-box, .sub-tabs { display: none !important; }
+      body { background: #fff; }
+      .card, .kpi { box-shadow: none; break-inside: avoid; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-val { font-size: 17px; }
+      .tabs-bar { top: 58px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== LOGIN VIEW ==================== -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-badge">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path>
+        <line x1="16" y1="8" x2="2" y2="22"></line>
+        <line x1="17.5" y1="15" x2="9" y2="15"></line>
+      </svg>
+    </div>
+    <h1 class="login-title">مرغداری طوسکلا</h1>
+    <p class="login-sub">سامانه مدیریت و حسابداری یک‌سالنه</p>
+
+    <div id="loginError" class="login-err hidden"></div>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label for="loginUser">نام کاربری</label>
+        <input id="loginUser" class="input" type="text" placeholder="modir یا hesabdar" required dir="ltr" style="text-align:right;" />
+      </div>
+      <div class="field">
+        <label for="loginPass">رمز عبور</label>
+        <div class="input-box">
+          <input id="loginPass" class="input" type="password" placeholder="رمز عبور" required dir="ltr" style="text-align:right; padding-left:40px;" />
+          <button type="button" id="toggleLoginPass" class="eye-btn" aria-label="نمایش رمز">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:4px;">ورود به سامانه</button>
+    </form>
+
+    <div id="loginHintBox" class="hint-box">
+      ورود اولیه: مدیر (<b>modir</b>) یا حسابدار (<b>hesabdar</b>) — رمز پیش‌فرض: <b>1234</b>
+    </div>
+
+    <div class="sync-status-line">
+      <span id="loginSyncDot" class="dot"></span>
+      <span id="loginSyncText">وضعیت: در حال اتصال به سرور ابری...</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP VIEW ==================== -->
+<div id="appView" class="hidden">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand-inline">
+        <div class="brand-mini">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg>
+        </div>
+        <div>
+          <h1>مرغداری طوسکلا</h1>
+          <small id="roleBadgeText">نقش: ...</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="top-btn" id="btnSyncNow" title="همگام‌سازی">
+          <span id="appSyncDot" class="dot"></span>
+          <span id="appSyncLabel">آفلاین</span>
+        </button>
+        <button type="button" class="top-btn" id="btnOpenPwd">تغییر رمز</button>
+        <button type="button" class="top-btn" id="btnPrintReport">چاپ گزارش</button>
+        <button type="button" class="top-btn" id="btnLogout" style="background:rgba(220,38,38,0.28);">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="cycle-bar">
+    <div class="cycle-inner">
+      <div class="cycle-select-wrap">
+        <span style="font-size:12.5px; font-weight:700; color:#475569;">دوره پرورشی:</span>
+        <select id="cycleSelect" class="cycle-select"></select>
+        <span id="cycleStatusBadge" class="badge b-green">فعال</span>
+      </div>
+      <div class="cycle-select-wrap no-print" id="hesabdarCycleTools">
+        <button type="button" class="btn btn-primary btn-sm" id="btnNewCycle">+ دوره جدید</button>
+        <button type="button" class="btn btn-soft btn-sm" id="btnExportJson">بکاپ فایل</button>
+        <button type="button" class="btn btn-soft btn-sm" id="btnImportJson">بازیابی</button>
+        <input type="file" id="importFileInput" accept=".json" class="hidden" />
+        <button type="button" class="btn btn-danger btn-sm" id="btnClearDemo">پاک‌سازی دمو</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabs-bar no-print">
+    <div class="tabs-inner" id="mainTabs"></div>
+  </nav>
+
+  <main class="container" id="mainContent"></main>
+</div>
+
+<!-- ==================== MODAL: CHANGE PASSWORD ==================== -->
+<div id="pwdModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h3 id="pwdModalTitle">تغییر رمز عبور</h3>
+      <button type="button" class="close-x" data-close="pwdModal">&times;</button>
+    </div>
+    <form id="pwdForm">
+      <div class="field">
+        <label>رمز عبور فعلی</label>
+        <input id="oldPwd" class="input" type="password" required />
+      </div>
+      <div class="field">
+        <label>رمز عبور جدید (حداقل ۴ کاراکتر)</label>
+        <input id="newPwd" class="input" type="password" minlength="4" required />
+      </div>
+      <div class="field">
+        <label>تکرار رمز عبور جدید</label>
+        <input id="confirmPwd" class="input" type="password" minlength="4" required />
+      </div>
+      <div id="pwdErr" class="login-err hidden"></div>
+      <button type="submit" class="btn btn-primary btn-full">ذخیره رمز جدید</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MODAL: NEW CYCLE ==================== -->
+<div id="cycleModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:450px;">
+    <div class="modal-head">
+      <h3>شروع دوره پرورشی جدید</h3>
+      <button type="button" class="close-x" data-close="cycleModal">&times;</button>
+    </div>
+    <form id="newCycleForm">
+      <div class="field">
+        <label>نام دوره جدید</label>
+        <input id="newCycleName" class="input" placeholder="مثلاً: دوره بهمن ۱۴۰۵" required />
+      </div>
+      <div class="field">
+        <label>تاریخ شروع دوره</label>
+        <input id="newCycleDate" class="input" required />
+      </div>
+      <div class="field" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="carryFeedChk" checked style="width:18px; height:18px;" />
+        <label for="carryFeedChk" style="margin:0;">انتقال خودکار مانده انبار دان (۵ مرحله) از دوره فعلی</label>
+      </div>
+      <div class="field" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="carryChecksChk" checked style="width:18px; height:18px;" />
+        <label for="carryChecksChk" style="margin:0;">انتقال چک‌های «در جریان» به دوره جدید</label>
+      </div>
+      <div class="field" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="closePrevChk" checked style="width:18px; height:18px;" />
+        <label for="closePrevChk" style="margin:0;">بستن و آرشیو دوره فعلی</label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">ایجاد دوره جدید</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MODAL: INSTALLMENT PAYMENT ==================== -->
+<div id="installmentModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <h3 id="instTitle">ثبت قسط / تسویه علی‌الحساب</h3>
+      <button type="button" class="close-x" data-close="installmentModal">&times;</button>
+    </div>
+    <div id="instSummary" style="background:#f8fafc; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:12.5px;"></div>
+    <form id="instForm">
+      <input type="hidden" id="instCollection" />
+      <input type="hidden" id="instItemId" />
+      <div class="form-grid">
+        <div class="field">
+          <label>مبلغ پرداختی/دریافتی (تومان)</label>
+          <input id="instAmount" class="input" type="number" min="1" required />
+        </div>
+        <div class="field">
+          <label>تاریخ</label>
+          <input id="instDate" class="input" required />
+        </div>
+        <div class="field">
+          <label>کارت / صندوق</label>
+          <select id="instAccount" class="input"></select>
+        </div>
+        <div class="field">
+          <label>توضیحات (مثلاً کارت‌به‌کارت توسط...)</label>
+          <input id="instNote" class="input" placeholder="توضیح کوتاه" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">ثبت پرداخت و بروزرسانی مانده</button>
+    </form>
+    <div id="instHistory" style="margin-top:14px;"></div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: IMAGE LIGHTBOX ==================== -->
+<div id="imgModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:650px; text-align:center;">
+    <div class="modal-head">
+      <h3>تصویر فاکتور</h3>
+      <button type="button" class="close-x" data-close="imgModal">&times;</button>
+    </div>
+    <img id="lightboxImg" src="" alt="فاکتور" style="max-width:100%; border-radius:10px; border:1px solid var(--border);" />
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ==================== CONSTANTS & HELPERS ==================== */
+  var STORAGE_KEY = 'tooskola_poultry_v3_data';
+  var SUPA_CFG_KEY = 'tooskola_poultry_v4_supa';
+  var SESSION_KEY = 'tooskola_poultry_v3_session';
+  var DEFAULT_SUPA_CFG = {
+    url: 'https://cprsdmubxbfqprbnnfmd.supabase.co',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNwcnNkbXVieGJmcXByYm5uZm1kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjgzNzYsImV4cCI6MjExMzU0NDM3Nn0.qcu86D3Aa7etdaJUKJ6BchbUoZ23uHkzbWIcIjhywg8'
+  };
+
+  var FEED_STAGES = [
+    { key: 'superstarter', label: 'سوپراستارتر' },
+    { key: 'starter', label: 'استارتر' },
+    { key: 'grower1', label: 'رشد ۱' },
+    { key: 'grower2', label: 'رشد ۲' },
+    { key: 'finisher', label: 'پایانی' }
+  ];
+
+  var WEIGHT_STAGES = [
+    { key: '5', label: '۵ روزگی' },
+    { key: '10', label: '۱۰ روزگی' },
+    { key: '15', label: '۱۵ روزگی' },
+    { key: '20', label: '۲۰ روزگی' },
+    { key: '25', label: '۲۵ روزگی' },
+    { key: '30', label: '۳۰ روزگی' },
+    { key: '35', label: '۳۵ روزگی' },
+    { key: '40', label: '۴۰ روزگی' },
+    { key: '45', label: '۴۵ روزگی' },
+    { key: '50', label: '۵۰ روزگی' },
+    { key: '55', label: '۵۵ روزگی' },
+    { key: 'final', label: 'وزن پایانی' }
+  ];
+
+  var BUY_TYPES = [
+    'کارت کشیده توسط...',
+    'واریزی توسط...',
+    'نقدی',
+    'نسیه (بدهکار)',
+    'بستانکار',
+    'چکی'
+  ];
+
+  var STAFF_ROLES = ['کارگر سالن', 'نگهبان', 'راننده مرغداری', 'سایر'];
+
+  function uid() {
+    return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function toEnDigits(str) {
+    return String(str || '')
+      .replace(/[۰-۹]/g, function(d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .replace(/[٠-٩]/g, function(d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+  }
+
+  function todayJalali() {
+    try {
+      var fmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      return toEnDigits(fmt.format(new Date()));
+    } catch (e) {
+      return '1405/10/01';
+    }
+  }
+
+  function num(v) {
+    var n = Number(toEnDigits(v));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function fmtNum(n) {
+    return Math.round(num(n)).toLocaleString('fa-IR');
+  }
+
+  function fmtDec(n, dec) {
+    var x = num(n);
+    return x.toLocaleString('fa-IR', { maximumFractionDigits: dec || 2 });
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function stageLabel(key) {
+    for (var i = 0; i < FEED_STAGES.length; i++) {
+      if (FEED_STAGES[i].key === key) return FEED_STAGES[i].label;
+    }
+    return key;
+  }
+
+  function weightStageLabel(key) {
+    for (var i = 0; i < WEIGHT_STAGES.length; i++) {
+      if (WEIGHT_STAGES[i].key === key) return WEIGHT_STAGES[i].label;
+    }
+    return key;
+  }
+
+  /* Pure-JS SHA-256 (works everywhere including file:// and http://) */
+  function sha256(ascii) {
+    function rightRotate(value, amount) {
+      return (value >>> amount) | (value << (32 - amount));
+    }
+    var mathPow = Math.pow;
+    var maxWord = mathPow(2, 32);
+    var lengthProperty = 'length';
+    var i, j;
+    var result = '';
+    var words = [];
+    var asciiBitLength = ascii[lengthProperty] * 8;
+    var hash = sha256.h = sha256.h || [];
+    var k = sha256.k = sha256.k || [];
+    var primeCounter = k[lengthProperty];
+    var isComposite = {};
+    for (var candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += '\x80';
+    while (ascii[lengthProperty] % 64 - 56) ascii += '\x00';
+    for (i = 0; i < ascii[lengthProperty]; i++) {
+      j = ascii.charCodeAt(i);
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
+    words[words[lengthProperty]] = (asciiBitLength);
+    for (j = 0; j < words[lengthProperty];) {
+      var w = words.slice(j, j += 16);
+      var oldHash = hash;
+      hash = hash.slice(0, 8);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2];
+        var a = hash[0], e = hash[4];
+        var temp1 = hash[7]
+          + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+          + ((e & hash[5]) ^ ((~e) & hash[6]))
+          + k[i]
+          + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+        var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+          + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (i = 0; i < 8; i++) {
+      for (j = 3; j + 1; j--) {
+        var b = (hash[i] >> (j * 8)) & 255;
+        result += ((b < 16) ? 0 : '') + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  function hashPass(role, pass) {
+    return sha256('tooskola::' + role + '::' + toEnDigits(pass));
+  }
+
+  /* Toast */
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2800);
+  }
+
+  /* Compress Invoice Image */
+  function compressImage(file, cb) {
+    if (!file) { cb(''); return; }
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        var maxW = 720;
+        var w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          cb(canvas.toDataURL('image/jpeg', 0.55));
+        } catch (err) {
+          cb(ev.target.result);
+        }
+      };
+      img.onerror = function() { cb(''); };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ==================== DEFAULT DEMO STATE ==================== */
+  function createDefaultState(emptyMode) {
+    var cycleId = emptyMode ? uid() : 'cyc_demo_1';
+    var demoCycle = {
+      id: cycleId,
+      name: emptyMode ? ('دوره جدید ' + todayJalali().slice(0, 7)) : 'دوره آذر ۱۴۰۵ (نمونه)',
+      startDate: emptyMode ? todayJalali() : '1405/09/01',
+      status: 'active',
+      isDemo: !emptyMode,
+      carryFeed: { superstarter: 0, starter: 0, grower1: 0, grower2: 0, finisher: 0 },
+      chicks: emptyMode ? [] : [
+        {
+          id: 'chk_1', date: '1405/09/01', breed: 'راس ۳۰۸', count: 10000,
+          unitPrice: 28000, totalPrice: 280000000, buyType: 'واریزی توسط...',
+          payer: 'آقای مدیر', accountId: 'acc_modir', payStatus: 'paid',
+          paidAmount: 280000000, payments: [], invoiceImg: '', note: 'جوجه‌ریزی اولیه سالن'
+        }
+      ],
+      weights: emptyMode ? [] : [
+        { id: 'w1', date: '1405/09/06', stage: '5', avgWeightGr: 135, note: 'رشد نرمال' },
+        { id: 'w2', date: '1405/09/11', stage: '10', avgWeightGr: 295, note: '' },
+        { id: 'w3', date: '1405/09/21', stage: '20', avgWeightGr: 860, note: 'یکنواختی عالی' },
+        { id: 'w4', date: '1405/10/01', stage: '30', avgWeightGr: 1680, note: '' }
+      ],
+      mortalities: emptyMode ? [] : [
+        { id: 'm1', date: '1405/09/05', count: 65, note: 'تلفات هفته اول' },
+        { id: 'm2', date: '1405/09/18', count: 45, note: 'تلفات میانه دوره' }
+      ],
+      deductions: emptyMode ? [] : [
+        { id: 'd1', date: '1405/09/28', recipient: 'کارگر سالن (رضا)', count: 4, weightKg: 7, mode: 'gift', amount: 0, note: 'مصرف شخصی' }
+      ],
+      feedPurchases: emptyMode ? [] : [
+        {
+          id: 'fp1', date: '1405/09/01', company: 'دانه پارس', stage: 'superstarter',
+          qtyKg: 3000, unitPrice: 27000, totalPrice: 81000000, buyType: 'کارت کشیده توسط...',
+          payer: 'حسابدار', accountId: 'acc_hesabdar', payStatus: 'paid',
+          paidAmount: 81000000, payments: [], invoiceImg: '', note: ''
+        },
+        {
+          id: 'fp2', date: '1405/09/12', company: 'دانه پارس', stage: 'starter',
+          qtyKg: 8000, unitPrice: 25500, totalPrice: 204000000, buyType: 'نسیه (بدهکار)',
+          payer: 'مدیر', accountId: 'acc_modir', payStatus: 'debt',
+          paidAmount: 100000000, payments: [], invoiceImg: '', note: 'الباقی ۱۵ روزه'
+        }
+      ],
+      feedUsages: emptyMode ? [] : [
+        { id: 'fu1', date: '1405/09/10', stage: 'superstarter', qtyKg: 2800, note: 'مصرف ۱۰ روز اول' },
+        { id: 'fu2', date: '1405/09/25', stage: 'starter', qtyKg: 6200, note: '' }
+      ],
+      medPurchases: emptyMode ? [] : [
+        {
+          id: 'mp1', date: '1405/09/04', medName: 'واکسن نیوکاسل + مولتی‌ویتامین', vetName: 'دکتر احمدی',
+          qty: '۲۰ دوز', totalPrice: 24500000, buyType: 'نسیه (بدهکار)',
+          payer: 'حسابدار', accountId: 'acc_hesabdar', payStatus: 'debt',
+          paidAmount: 0, payments: [], invoiceImg: '', note: ''
+        }
+      ],
+      medUsages: emptyMode ? [] : [
+        { id: 'mu1', date: '1405/09/07', medName: 'واکسن نیوکاسل', amountText: '۱۰ دوز در آب آشامیدنی', note: '' }
+      ],
+      consumables: emptyMode ? [] : [
+        {
+          id: 'c1', date: '1405/09/02', itemType: 'پوشال و گازوئیل هیتر', totalPrice: 32000000,
+          buyType: 'کارت کشیده توسط...', payer: 'حسابدار', accountId: 'acc_hesabdar',
+          payStatus: 'paid', paidAmount: 32000000, payments: [], invoiceImg: '', note: ''
+        }
+      ],
+      staff: emptyMode ? [] : [
+        {
+          id: 'st1', date: '1405/09/25', role: 'کارگر سالن', personName: 'رضا',
+          entryType: 'حقوق', totalPrice: 18000000, buyType: 'واریزی توسط...',
+          payer: 'مدیر', accountId: 'acc_modir', payStatus: 'paid',
+          paidAmount: 18000000, payments: [], invoiceImg: '', note: 'حقوق آذرماه'
+        }
+      ],
+      freights: emptyMode ? [] : [
+        {
+          id: 'fr1', date: '1405/09/12', totalPrice: 4500000, buyType: 'نقدی',
+          payer: 'حسابدار', accountId: 'acc_cash', payStatus: 'paid',
+          paidAmount: 4500000, payments: [], invoiceImg: '', note: 'کرایه حمل ۸ تن پلت'
+        }
+      ],
+      sales: emptyMode ? [] : [
+        {
+          id: 's1', date: '1405/10/01', buyer: 'کشتارگاه شمال', count: 2500, weightKg: 5750,
+          unitPrice: 112000, totalPrice: 644000000, buyType: 'واریزی توسط...',
+          payer: 'خریدار', accountId: 'acc_modir', payStatus: 'credit',
+          paidAmount: 400000000, payments: [], plate: '۶۲ ع ۴۵۲ ایران ۷۲',
+          driverPhone: '09111234567', driverNote: 'سرویس اول بارگیری', invoiceImg: ''
+        }
+      ],
+      checks: emptyMode ? [] : [
+        {
+          id: 'ch1', direction: 'payable', checkNo: '458921', dueDate: '1405/10/20',
+          amount: 104000000, party: 'شرکت دانه پارس', bank: 'کشاورزی',
+          status: 'pending', accountId: 'acc_modir', invoiceImg: '', note: 'تسویه پلت استارتر'
+        }
+      ]
+    };
+
+    return {
+      version: 3,
+      updatedAt: new Date().toISOString(),
+      auth: {
+        modir: { hash: hashPass('modir', '1234'), changed: false },
+        hesabdar: { hash: hashPass('hesabdar', '1234'), changed: false }
+      },
+      accounts: [
+        { id: 'acc_modir', name: 'کارت مدیر', initial: emptyMode ? 0 : 600000000 },
+        { id: 'acc_hesabdar', name: 'کارت حسابدار', initial: emptyMode ? 0 : 200000000 },
+        { id: 'acc_cash', name: 'صندوق نقدی', initial: emptyMode ? 0 : 30000000 }
+      ],
+      transfers: [],
+      activeCycleId: cycleId,
+      cycles: [demoCycle]
+    };
+  }
+
+  /* ==================== GLOBAL STATE ==================== */
+  var state = null;
+  var currentRole = null; // 'modir' | 'hesabdar'
+  var currentTab = 'dashboard';
+  var currentSubTab = {};
+  var supaCfg = null;
+  var syncPollTimer = null;
+  var isSyncing = false;
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.cycles && parsed.cycles.length && parsed.auth) {
+          state = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    state = createDefaultState(false);
+    saveLocalOnly();
+  }
+
+  function saveLocalOnly() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast('هشدار: حافظه مرورگر پر شده است! عکس‌های قدیمی را کم کنید یا به Supabase وصل شوید.');
+    }
+  }
+
+  function saveState(skipCloud) {
+    state.updatedAt = new Date().toISOString();
+    saveLocalOnly();
+    if (!skipCloud && supaCfg && supaCfg.url && supaCfg.key) {
+      pushToSupabase();
+    }
+  }
+
+  function loadSupaCfg() {
+    try {
+      var raw = localStorage.getItem(SUPA_CFG_KEY);
+      if (raw === 'OFFLINE') {
+        supaCfg = null;
+        return;
+      }
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.url && parsed.key) {
+          supaCfg = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    supaCfg = { url: DEFAULT_SUPA_CFG.url, key: DEFAULT_SUPA_CFG.key };
+  }
+
+  function activeCycle() {
+    for (var i = 0; i < state.cycles.length; i++) {
+      if (state.cycles[i].id === state.activeCycleId) return state.cycles[i];
+    }
+    state.activeCycleId = state.cycles[0].id;
+    return state.cycles[0];
+  }
+
+  function accountName(id) {
+    for (var i = 0; i < state.accounts.length; i++) {
+      if (state.accounts[i].id === id) return state.accounts[i].name;
+    }
+    return 'نامشخص';
+  }
+
+  /* ==================== SUPABASE NATIVE FETCH SYNC ==================== */
+  function setSyncUI(status, text) {
+    var d1 = document.getElementById('loginSyncDot');
+    var t1 = document.getElementById('loginSyncText');
+    var d2 = document.getElementById('appSyncDot');
+    var t2 = document.getElementById('appSyncLabel');
+    [d1, d2].forEach(function(d) {
+      if (!d) return;
+      d.className = 'dot' + (status === 'online' ? ' online' : status === 'syncing' ? ' syncing' : status === 'error' ? ' error' : '');
+    });
+    if (t1) t1.textContent = 'وضعیت: ' + text;
+    if (t2) t2.textContent = status === 'online' ? 'آنلاین' : status === 'syncing' ? 'همگام‌سازی...' : status === 'error' ? 'خطا' : 'آفلاین';
+  }
+
+  var lastSupaError = '';
+
+  function cleanSupaUrl(u) {
+    return String(u || '').trim().replace(/^https?:\/\//i, function(m) { return m.toLowerCase(); }).replace(/\/+$/, '');
+  }
+
+  function supaHeaders(extra) {
+    var key = String((supaCfg && supaCfg.key) || '').trim();
+    var h = { 'apikey': key };
+    if (key.indexOf('eyJ') === 0) {
+      h['Authorization'] = 'Bearer ' + key;
+    }
+    if (extra) {
+      Object.keys(extra).forEach(function(k) { h[k] = extra[k]; });
+    }
+    return h;
+  }
+
+  function pullFromSupabase(silent) {
+    if (!supaCfg || !supaCfg.url || !supaCfg.key || isSyncing) return Promise.resolve(false);
+    isSyncing = true;
+    lastSupaError = '';
+    if (!silent) setSyncUI('syncing', 'در حال دریافت...');
+    var endpoint = cleanSupaUrl(supaCfg.url) + '/rest/v1/tooskola_store?id=eq.main&select=payload,updated_at';
+    return fetch(endpoint, {
+      method: 'GET',
+      headers: supaHeaders()
+    }).then(function(res) {
+      if (!res.ok) {
+        return res.text().then(function(txt) {
+          throw new Error('HTTP ' + res.status + (txt ? ' - ' + txt.slice(0, 120) : ''));
+        });
+      }
+      return res.json();
+    }).then(function(rows) {
+      isSyncing = false;
+      setSyncUI('online', 'متصل به سرور (همگام‌سازی فعال)');
+      if (rows && rows.length && rows[0].payload && rows[0].payload.cycles) {
+        var remote = rows[0].payload;
+        var remoteTime = new Date(remote.updatedAt || rows[0].updated_at || 0).getTime();
+        var localTime = new Date(state.updatedAt || 0).getTime();
+        if (remoteTime > localTime) {
+          state = remote;
+          saveLocalOnly();
+          updateLoginHint();
+          if (currentRole) renderApp();
+          if (!silent) showToast('اطلاعات جدید از گوشی دیگر دریافت شد');
+        } else if (localTime > remoteTime) {
+          pushToSupabase();
+        }
+      } else {
+        pushToSupabase();
+      }
+      return true;
+    }).catch(function(err) {
+      isSyncing = false;
+      lastSupaError = err && err.message ? err.message : 'خطای ناشناخته';
+      setSyncUI('error', 'خطا در اتصال ابری (' + lastSupaError + ')');
+      return false;
+    });
+  }
+
+  function pushToSupabase() {
+    if (!supaCfg || !supaCfg.url || !supaCfg.key) return Promise.resolve(false);
+    setSyncUI('syncing', 'در حال ذخیره ابری...');
+    var endpoint = cleanSupaUrl(supaCfg.url) + '/rest/v1/tooskola_store?on_conflict=id';
+    return fetch(endpoint, {
+      method: 'POST',
+      headers: supaHeaders({
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      }),
+      body: JSON.stringify({
+        id: 'main',
+        payload: state,
+        updated_at: state.updatedAt || new Date().toISOString()
+      })
+    }).then(function(res) {
+      if (!res.ok) {
+        return res.text().then(function(txt) {
+          throw new Error('HTTP ' + res.status + (txt ? ' - ' + txt.slice(0, 120) : ''));
+        });
+      }
+      setSyncUI('online', 'متصل به سرور (همگام)');
+      return true;
+    }).catch(function(err) {
+      lastSupaError = err && err.message ? err.message : 'خطای ناشناخته';
+      setSyncUI('error', 'خطا در ذخیره ابری (' + lastSupaError + ')');
+      return false;
+    });
+  }
+
+  function startSyncPolling() {
+    clearInterval(syncPollTimer);
+    if (supaCfg && supaCfg.url && supaCfg.key) {
+      pullFromSupabase(true);
+      syncPollTimer = setInterval(function() {
+        if (!document.hidden) pullFromSupabase(true);
+      }, 6000);
+    } else {
+      setSyncUI('offline', 'حافظه محلی (آفلاین)');
+    }
+  }
+
+  /* ==================== CALCULATIONS ==================== */
+  function calcCycleStats(c) {
+    var totalChicks = 0, chickCost = 0;
+    c.chicks.forEach(function(x) { totalChicks += num(x.count); chickCost += num(x.totalPrice); });
+
+    var totalMort = 0;
+    c.mortalities.forEach(function(x) { totalMort += num(x.count); });
+
+    var totalDeductCount = 0, totalDeductSalary = 0;
+    c.deductions.forEach(function(x) {
+      totalDeductCount += num(x.count);
+      if (x.mode === 'salary') totalDeductSalary += num(x.amount);
+    });
+
+    var soldCount = 0, soldWeight = 0, totalSales = 0;
+    c.sales.forEach(function(x) {
+      soldCount += num(x.count);
+      soldWeight += num(x.weightKg);
+      totalSales += num(x.totalPrice);
+    });
+
+    var liveStock = totalChicks - totalMort - soldCount - totalDeductCount;
+    var mortPct = totalChicks > 0 ? (totalMort / totalChicks) * 100 : 0;
+
+    var feedCost = 0, feedBoughtKg = 0, feedUsedKg = 0;
+    var feedInv = {};
+    FEED_STAGES.forEach(function(st) {
+      feedInv[st.key] = {
+        carry: num(c.carryFeed && c.carryFeed[st.key]),
+        bought: 0, used: 0, remain: 0
+      };
+    });
+    c.feedPurchases.forEach(function(x) {
+      feedCost += num(x.totalPrice);
+      feedBoughtKg += num(x.qtyKg);
+      if (feedInv[x.stage]) feedInv[x.stage].bought += num(x.qtyKg);
+    });
+    c.feedUsages.forEach(function(x) {
+      feedUsedKg += num(x.qtyKg);
+      if (feedInv[x.stage]) feedInv[x.stage].used += num(x.qtyKg);
+    });
+    var totalFeedRemain = 0;
+    FEED_STAGES.forEach(function(st) {
+      var o = feedInv[st.key];
+      o.remain = o.carry + o.bought - o.used;
+      totalFeedRemain += o.remain;
+    });
+
+    var medCost = 0;
+    c.medPurchases.forEach(function(x) { medCost += num(x.totalPrice); });
+    var consCost = 0;
+    c.consumables.forEach(function(x) { consCost += num(x.totalPrice); });
+    var staffCost = 0;
+    c.staff.forEach(function(x) { staffCost += num(x.totalPrice); });
+    var freightCost = 0;
+    c.freights.forEach(function(x) { freightCost += num(x.totalPrice); });
+
+    var totalExpenses = chickCost + feedCost + medCost + consCost + staffCost + freightCost;
+    var netProfit = totalSales - totalExpenses;
+
+    // Latest average weight
+    var latestWeightGr = 0, latestWeightStage = '—';
+    if (c.weights.length) {
+      var order = {};
+      WEIGHT_STAGES.forEach(function(ws, idx) { order[ws.key] = idx; });
+      var sortedW = c.weights.slice().sort(function(a, b) {
+        return (order[a.stage] || 0) - (order[b.stage] || 0);
+      });
+      var lastW = sortedW[sortedW.length - 1];
+      latestWeightGr = num(lastW.avgWeightGr);
+      latestWeightStage = weightStageLabel(lastW.stage);
+    }
+
+    // Estimated biomass (sold weight + live birds * latest weight)
+    var estLiveKg = liveStock > 0 && latestWeightGr > 0 ? (liveStock * latestWeightGr) / 1000 : 0;
+    var totalBiomassKg = soldWeight + estLiveKg;
+    var fcr = totalBiomassKg > 0 && feedUsedKg > 0 ? (feedUsedKg / totalBiomassKg) : 0;
+    var costPerKg = totalBiomassKg > 0 ? (totalExpenses / totalBiomassKg) : 0;
+
+    // Open debts & receivables
+    var openDebt = 0, openReceivable = 0;
+    var purchaseCols = ['chicks', 'feedPurchases', 'medPurchases', 'consumables', 'staff', 'freights'];
+    purchaseCols.forEach(function(col) {
+      c[col].forEach(function(item) {
+        var rem = Math.max(0, num(item.totalPrice) - num(item.paidAmount));
+        if (rem > 0) {
+          if (item.payStatus === 'credit') openReceivable += rem;
+          else openDebt += rem;
+        }
+      });
+    });
+    c.sales.forEach(function(item) {
+      var rem = Math.max(0, num(item.totalPrice) - num(item.paidAmount));
+      if (rem > 0) openReceivable += rem;
+    });
+
+    var pendingChecksPay = 0, pendingChecksRec = 0;
+    c.checks.forEach(function(ch) {
+      if (ch.status === 'pending') {
+        if (ch.direction === 'payable') pendingChecksPay += num(ch.amount);
+        else pendingChecksRec += num(ch.amount);
+      }
+    });
+
+    return {
+      totalChicks: totalChicks, totalMort: totalMort, mortPct: mortPct,
+      totalDeductCount: totalDeductCount, totalDeductSalary: totalDeductSalary,
+      soldCount: soldCount, soldWeight: soldWeight, liveStock: liveStock,
+      chickCost: chickCost, feedCost: feedCost, medCost: medCost,
+      consCost: consCost, staffCost: staffCost, freightCost: freightCost,
+      totalExpenses: totalExpenses, totalSales: totalSales, netProfit: netProfit,
+      feedBoughtKg: feedBoughtKg, feedUsedKg: feedUsedKg, totalFeedRemain: totalFeedRemain,
+      feedInv: feedInv, latestWeightGr: latestWeightGr, latestWeightStage: latestWeightStage,
+      fcr: fcr, costPerKg: costPerKg, openDebt: openDebt, openReceivable: openReceivable,
+      pendingChecksPay: pendingChecksPay, pendingChecksRec: pendingChecksRec
+    };
+  }
+
+  function calcAccountBalances() {
+    var map = {};
+    state.accounts.forEach(function(a) {
+      map[a.id] = { id: a.id, name: a.name, initial: num(a.initial), inAmt: 0, outAmt: 0, balance: num(a.initial) };
+    });
+
+    function addFlow(accId, delta) {
+      if (!accId || !map[accId]) return;
+      if (delta >= 0) map[accId].inAmt += delta;
+      else map[accId].outAmt += Math.abs(delta);
+      map[accId].balance += delta;
+    }
+
+    (state.transfers || []).forEach(function(t) {
+      var amt = num(t.amount);
+      if (t.type === 'deposit') addFlow(t.toId, amt);
+      else if (t.type === 'withdraw') addFlow(t.fromId, -amt);
+      else if (t.type === 'transfer') { addFlow(t.fromId, -amt); addFlow(t.toId, amt); }
+    });
+
+    var purchaseCols = ['chicks', 'feedPurchases', 'medPurchases', 'consumables', 'staff', 'freights'];
+    state.cycles.forEach(function(c) {
+      purchaseCols.forEach(function(col) {
+        (c[col] || []).forEach(function(item) {
+          var instSum = 0;
+          (item.payments || []).forEach(function(p) {
+            instSum += num(p.amount);
+            addFlow(p.accountId, -num(p.amount));
+          });
+          var basePaid = Math.max(0, num(item.paidAmount) - instSum);
+          if (basePaid > 0) addFlow(item.accountId, -basePaid);
+        });
+      });
+      (c.sales || []).forEach(function(item) {
+        var instSum = 0;
+        (item.payments || []).forEach(function(p) {
+          instSum += num(p.amount);
+          addFlow(p.accountId, num(p.amount));
+        });
+        var baseRec = Math.max(0, num(item.paidAmount) - instSum);
+        if (baseRec > 0) addFlow(item.accountId, baseRec);
+      });
+      (c.checks || []).forEach(function(ch) {
+        if (ch.status === 'cleared') {
+          addFlow(ch.accountId, ch.direction === 'receivable' ? num(ch.amount) : -num(ch.amount));
+        }
+      });
+    });
+
+    return state.accounts.map(function(a) { return map[a.id]; });
+  }
+
+  /* ==================== UI HELPERS ==================== */
+  function accOptionsHtml(selected) {
+    return state.accounts.map(function(a) {
+      return '<option value="' + esc(a.id) + '"' + (a.id === selected ? ' selected' : '') + '>' + esc(a.name) + '</option>';
+    }).join('');
+  }
+
+  function buyTypeOptionsHtml() {
+    return BUY_TYPES.map(function(b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
+  }
+
+  function payStatusBadge(item, isSale) {
+    var total = num(item.totalPrice);
+    var paid = num(item.paidAmount);
+    var rem = Math.max(0, total - paid);
+    if (rem === 0 && total > 0) return '<span class="badge b-green">تسویه‌شده</span>';
+    if (isSale) return '<span class="badge b-amber">طلب: ' + fmtNum(rem) + '</span>';
+    if (item.payStatus === 'credit') return '<span class="badge b-blue">بستانکار: ' + fmtNum(rem) + '</span>';
+    return '<span class="badge b-red">بدهکار: ' + fmtNum(rem) + '</span>';
+  }
+
+  function imgCellHtml(img) {
+    if (!img) return '<span style="color:#94a3b8;font-size:11px;">—</span>';
+    return '<img src="' + img + '" class="thumb-img" data-preview-img="1" alt="فاکتور" />';
+  }
+
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  /* ==================== RENDER DASHBOARD (BOTH ROLES) ==================== */
+  function renderDashboard(c, s) {
+    var balances = calcAccountBalances();
+    var isModir = currentRole === 'modir';
+    var html = '';
+
+    if (isModir) {
+      html += '<div class="readonly-banner"><span>👁️ <b>نمای مدیریتی (فقط‌خواندنی):</b> آمار زنده سالن، نمودار رشد، انبار دان، دخل‌وخرج و تراز کارت‌ها به‌صورت لحظه‌ای از ثبت‌های حسابدار نمایش داده می‌شود.</span></div>';
+    }
+
+    html += '<div class="kpi-grid">'
+      + '<div class="kpi"><div class="kpi-label">موجودی زنده سالن</div><div class="kpi-val">' + fmtNum(s.liveStock) + ' <small style="font-size:12px;">قطعه</small></div><div class="kpi-sub">جوجه‌ریزی: ' + fmtNum(s.totalChicks) + ' | تحویلی افراد: ' + fmtNum(s.totalDeductCount) + '</div></div>'
+      + '<div class="kpi kpi-red"><div class="kpi-label">تلفات کل دوره</div><div class="kpi-val">' + fmtNum(s.totalMort) + ' <small style="font-size:12px;">قطعه</small></div><div class="kpi-sub">درصد تلفات: ' + fmtDec(s.mortPct, 2) + '٪</div></div>'
+      + '<div class="kpi kpi-blue"><div class="kpi-label">مجموع فروش (درآمد)</div><div class="kpi-val">' + fmtNum(s.totalSales) + '</div><div class="kpi-sub">' + fmtNum(s.soldCount) + ' قطعه / ' + fmtDec(s.soldWeight, 1) + ' کیلو</div></div>'
+      + '<div class="kpi kpi-amber"><div class="kpi-label">مجموع کل هزینه‌ها</div><div class="kpi-val">' + fmtNum(s.totalExpenses) + '</div><div class="kpi-sub">بهای تمام‌شده: ' + (s.costPerKg > 0 ? fmtNum(s.costPerKg) + ' ت/کیلو' : '—') + '</div></div>'
+      + '<div class="kpi ' + (s.netProfit >= 0 ? '' : 'kpi-red') + '"><div class="kpi-label">تراز دخل و خرج (سود/زیان)</div><div class="kpi-val" style="color:' + (s.netProfit >= 0 ? '#047857' : '#dc2626') + ';">' + (s.netProfit >= 0 ? '+' : '') + fmtNum(s.netProfit) + '</div><div class="kpi-sub">تومان تا این لحظه</div></div>'
+      + '<div class="kpi kpi-purple"><div class="kpi-label">آخرین وزن / ضریب تبدیل</div><div class="kpi-val">' + (s.latestWeightGr ? fmtNum(s.latestWeightGr) + ' <small style="font-size:12px;">گرم</small>' : '—') + '</div><div class="kpi-sub">' + esc(s.latestWeightStage) + ' | FCR: ' + (s.fcr > 0 ? fmtDec(s.fcr, 2) : '—') + '</div></div>'
+      + '</div>';
+
+    /* Two-column visual summary */
+    html += '<div class="two-col">';
+
+    /* Expense Breakdown Bar Chart */
+    var expItems = [
+      { label: 'خرید جوجه', val: s.chickCost, color: '#059669' },
+      { label: 'خرید پلت (دان)', val: s.feedCost, color: '#d97706' },
+      { label: 'دارو و واکسن', val: s.medCost, color: '#2563eb' },
+      { label: 'لوازم مصرفی', val: s.consCost, color: '#7c3aed' },
+      { label: 'حقوق و هزینه پرسنل', val: s.staffCost, color: '#0891b2' },
+      { label: 'هزینه باربری', val: s.freightCost, color: '#64748b' }
+    ];
+    var maxExp = Math.max.apply(null, expItems.map(function(i) { return i.val; }).concat([1]));
+    html += '<div class="card"><div class="card-head"><h3 class="card-title">تفکیک هزینه‌های دوره (تومان)</h3></div>';
+    expItems.forEach(function(item) {
+      var pct = Math.round((item.val / maxExp) * 100);
+      html += '<div class="bar-row"><div class="bar-label">' + item.label + '</div>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%; background:' + item.color + ';"></div></div>'
+        + '<div class="bar-num">' + fmtNum(item.val) + '</div></div>';
+    });
+    html += '</div>';
+
+    /* Growth SVG Line Chart */
+    html += '<div class="card"><div class="card-head"><h3 class="card-title">نمودار وزن‌گیری گله (۵ تا ۵۵ روزگی)</h3></div>';
+    html += renderWeightSvgChart(c.weights);
+    html += '</div>';
+    html += '</div>';
+
+    /* Second row: Feed stock + Open Financial Status + Card Balances */
+    html += '<div class="two-col">';
+
+    html += '<div class="card"><div class="card-head"><h3 class="card-title">موجودی زنده انبار دان (کیلوگرم)</h3><span class="badge b-green">مانده کل: ' + fmtNum(s.totalFeedRemain) + ' کیلو</span></div>'
+      + '<div class="table-wrap"><table style="min-width:340px;"><thead><tr><th>مرحله پلت</th><th>خرید+انتقالی</th><th>مصرف</th><th>موجودی فعلی</th></tr></thead><tbody>';
+    FEED_STAGES.forEach(function(st) {
+      var o = s.feedInv[st.key];
+      html += '<tr><td><b>' + st.label + '</b></td><td>' + fmtNum(o.carry + o.bought) + '</td><td>' + fmtNum(o.used) + '</td>'
+        + '<td><span class="badge ' + (o.remain > 0 ? 'b-green' : o.remain < 0 ? 'b-red' : 'b-gray') + '">' + fmtNum(o.remain) + ' کیلو</span></td></tr>';
+    });
+    html += '</tbody></table></div></div>';
+
+    html += '<div class="card"><div class="card-head"><h3 class="card-title">وضعیت مالی، چک‌ها و تراز کارت‌ها</h3></div>'
+      + '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">'
+      + '<div style="background:#fee2e2; padding:10px; border-radius:10px;"><div style="font-size:11.5px; color:#991b1b;">بدهی‌های باز (بدهکار)</div><div style="font-weight:800; color:#b91c1c; font-size:15px;">' + fmtNum(s.openDebt) + '</div></div>'
+      + '<div style="background:#dbeafe; padding:10px; border-radius:10px;"><div style="font-size:11.5px; color:#1e40af;">طلب‌های باز (فروش/بستانکار)</div><div style="font-weight:800; color:#1d4ed8; font-size:15px;">' + fmtNum(s.openReceivable) + '</div></div>'
+      + '<div style="background:#fef3c7; padding:10px; border-radius:10px;"><div style="font-size:11.5px; color:#92400e;">چک‌های پرداختی در جریان</div><div style="font-weight:800; color:#b45309; font-size:15px;">' + fmtNum(s.pendingChecksPay) + '</div></div>'
+      + '<div style="background:#d1fae5; padding:10px; border-radius:10px;"><div style="font-size:11.5px; color:#065f46;">چک‌های دریافتی در جریان</div><div style="font-weight:800; color:#047857; font-size:15px;">' + fmtNum(s.pendingChecksRec) + '</div></div>'
+      + '</div>'
+      + '<div style="font-weight:800; font-size:13px; margin-bottom:6px; color:#334155;">تراز فعلی کارت‌ها و صندوق:</div>'
+      + '<div class="table-wrap"><table style="min-width:300px;"><thead><tr><th>حساب / شخص</th><th>موجودی فعلی (تومان)</th></tr></thead><tbody>';
+    balances.forEach(function(b) {
+      html += '<tr><td><b>' + esc(b.name) + '</b></td><td style="font-weight:800; color:' + (b.balance >= 0 ? '#047857' : '#dc2626') + ';">' + fmtNum(b.balance) + '</td></tr>';
+    });
+    html += '</tbody></table></div></div>';
+
+    html += '</div>';
+    return html;
+  }
+
+  function renderWeightSvgChart(weights) {
+    if (!weights || !weights.length) {
+      return '<div style="text-align:center; color:#64748b; padding:34px 10px;">هنوز وزن‌کشی برای این دوره ثبت نشده است.</div>';
+    }
+    var order = {};
+    WEIGHT_STAGES.forEach(function(ws, idx) { order[ws.key] = idx; });
+    var pts = weights.slice().sort(function(a, b) { return (order[a.stage] || 0) - (order[b.stage] || 0); });
+    var W = 440, H = 200, padL = 44, padR = 20, padT = 22, padB = 34;
+    var maxW = Math.max.apply(null, pts.map(function(p) { return num(p.avgWeightGr); }).concat([500]));
+    var stepX = pts.length > 1 ? (W - padL - padR) / (pts.length - 1) : 0;
+
+    var coords = pts.map(function(p, i) {
+      var x = pts.length > 1 ? (padL + i * stepX) : (W / 2);
+      var y = H - padB - (num(p.avgWeightGr) / maxW) * (H - padT - padB);
+      return { x: x, y: y, label: weightStageLabel(p.stage), val: num(p.avgWeightGr) };
+    });
+
+    var poly = coords.map(function(c) { return c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' ');
+    var svg = '<div class="chart-box"><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; height:auto; min-width:280px;">';
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + g * ((H - padT - padB) / 4);
+      var gVal = Math.round(maxW * (1 - g / 4));
+      svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="#e2e8f0" stroke-dasharray="3,3" />';
+      svg += '<text x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="10" fill="#64748b">' + gVal + '</text>';
+    }
+    if (coords.length > 1) {
+      svg += '<polyline fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="' + poly + '" />';
+    }
+    coords.forEach(function(c) {
+      svg += '<circle cx="' + c.x + '" cy="' + c.y + '" r="5" fill="#047857" stroke="#fff" stroke-width="2" />';
+      svg += '<text x="' + c.x + '" y="' + (c.y - 9) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">' + c.val + 'g</text>';
+      svg += '<text x="' + c.x + '" y="' + (H - 10) + '" text-anchor="middle" font-size="9.5" fill="#475569">' + esc(c.label) + '</text>';
+    });
+    svg += '</svg></div>';
+    return svg;
+  }
+
+  /* ==================== TAB: FLOCK (گله و فنی) ==================== */
+  function renderFlockTab(c, s) {
+    var sub = currentSubTab.flock || 'chicks';
+    var html = '<div class="sub-tabs">'
+      + '<button type="button" class="sub-tab ' + (sub === 'chicks' ? 'active' : '') + '" data-sub="flock:chicks">خرید و جوجه‌ریزی</button>'
+      + '<button type="button" class="sub-tab ' + (sub === 'weights' ? 'active' : '') + '" data-sub="flock:weights">وزن‌کشی (۵ تا ۵۵ روز)</button>'
+      + '<button type="button" class="sub-tab ' + (sub === 'mort' ? 'active' : '') + '" data-sub="flock:mort">ثبت تلفات</button>'
+      + '<button type="button" class="sub-tab ' + (sub === 'deduct' ? 'active' : '') + '" data-sub="flock:deduct">کسر از سالن (تحویل به افراد)</button>'
+      + '</div>';
+
+    if (sub === 'chicks') {
+      html += '<div class="form-box"><h4>ثبت خرید جوجه و جوجه‌ریزی</h4>'
+        + '<form data-add-form="chicks"><div class="form-grid">'
+        + '<div class="field"><label>تاریخ جوجه‌ریزی</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>نوع / نژاد جوجه</label><input name="breed" class="input" placeholder="مثلاً راس ۳۰۸" required /></div>'
+        + '<div class="field"><label>تعداد قطعه</label><input name="count" class="input" type="number" min="1" required data-auto-calc="chk" /></div>'
+        + '<div class="field"><label>قیمت واحد هر جوجه (تومان)</label><input name="unitPrice" class="input" type="number" min="0" data-auto-calc="chk" /></div>'
+        + '<div class="field"><label>قیمت کل (تومان)</label><input name="totalPrice" class="input" type="number" min="0" required /></div>'
+        + '<div class="field"><label>نوع خرید / واریزی</label><select name="buyType" class="input">' + buyTypeOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>پرداخت‌کننده (توسط...)</label><input name="payer" class="input" placeholder="مثلاً مدیر / حسابدار" /></div>'
+        + '<div class="field"><label>کارت / صندوق</label><select name="accountId" class="input">' + accOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>وضعیت تسویه</label><select name="payStatus" class="input"><option value="paid">تسویه‌شده (کامل)</option><option value="debt">بدهکار (نسیه / علی‌الحساب)</option><option value="credit">بستانکار</option></select></div>'
+        + '<div class="field"><label>مبلغ پرداخت‌شده فعلی (اگر نسیه/قسطی)</label><input name="paidAmount" class="input" type="number" min="0" placeholder="در صورت تسویه کامل خالی بگذارید" /></div>'
+        + '<div class="field"><label>عکس فاکتور</label><input name="invoiceFile" class="input" type="file" accept="image/*" /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت جوجه‌ریزی</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">لیست خرید جوجه (جمع: ' + fmtNum(s.totalChicks) + ' قطعه)</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>تاریخ</th><th>نوع جوجه</th><th>تعداد</th><th>قیمت کل</th><th>نوع خرید / پرداخت</th><th>وضعیت</th><th>فاکتور</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.chicks.length) html += '<tr><td colspan="8" class="empty-row">موردی ثبت نشده است.</td></tr>';
+      c.chicks.forEach(function(x) {
+        var rem = Math.max(0, num(x.totalPrice) - num(x.paidAmount));
+        html += '<tr><td>' + esc(x.date) + '</td><td><b>' + esc(x.breed) + '</b></td><td>' + fmtNum(x.count) + '</td><td>' + fmtNum(x.totalPrice) + '</td>'
+          + '<td>' + esc(x.buyType) + '<br><small style="color:#64748b;">' + esc(x.payer || accountName(x.accountId)) + '</small></td>'
+          + '<td>' + payStatusBadge(x, false) + '</td><td>' + imgCellHtml(x.invoiceImg) + '</td>'
+          + '<td style="white-space:nowrap;">'
+          + (rem > 0 ? '<button type="button" class="btn btn-warn btn-sm" data-inst="chicks:' + x.id + '">قسط/تسویه</button> ' : '')
+          + '<button type="button" class="btn btn-danger btn-sm" data-del="chicks:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    if (sub === 'weights') {
+      html += '<div class="form-box"><h4>ثبت وزن‌کشی دوره‌ای (۵ تا ۵۵ روزگی + پایانی)</h4>'
+        + '<form data-add-form="weights"><div class="form-grid">'
+        + '<div class="field"><label>سن / مرحله وزن‌کشی</label><select name="stage" class="input">'
+        + WEIGHT_STAGES.map(function(w) { return '<option value="' + w.key + '">' + w.label + '</option>'; }).join('')
+        + '</select></div>'
+        + '<div class="field"><label>میانگین وزن (گرم)</label><input name="avgWeightGr" class="input" type="number" min="1" placeholder="مثلاً 1650" required /></div>'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" placeholder="یکنواختی، کیفیت گله..." /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت وزن</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">سوابق وزن‌کشی گله</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>مرحله</th><th>تاریخ</th><th>میانگین وزن (گرم)</th><th>کیلوگرم</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.weights.length) html += '<tr><td colspan="6" class="empty-row">وزن‌کشی ثبت نشده است.</td></tr>';
+      c.weights.forEach(function(x) {
+        html += '<tr><td><b>' + esc(weightStageLabel(x.stage)) + '</b></td><td>' + esc(x.date) + '</td><td><b>' + fmtNum(x.avgWeightGr) + ' گرم</b></td>'
+          + '<td>' + fmtDec(num(x.avgWeightGr) / 1000, 3) + ' کیلو</td><td>' + esc(x.note) + '</td>'
+          + '<td><button type="button" class="btn btn-danger btn-sm" data-del="weights:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    if (sub === 'mort') {
+      html += '<div class="form-box"><h4>ثبت تلفات روزانه / دوره‌ای</h4>'
+        + '<form data-add-form="mortalities"><div class="form-grid">'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>تعداد تلفات (قطعه)</label><input name="count" class="input" type="number" min="1" required /></div>'
+        + '<div class="field"><label>علت / توضیحات</label><input name="note" class="input" placeholder="مثلاً آسیت، گرما، ضعیف..." /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت تلفات</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">لیست تلفات (جمع: ' + fmtNum(s.totalMort) + ' قطعه — ' + fmtDec(s.mortPct, 2) + '٪)</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>تاریخ</th><th>تعداد</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.mortalities.length) html += '<tr><td colspan="4" class="empty-row">تلفاتی ثبت نشده است.</td></tr>';
+      c.mortalities.forEach(function(x) {
+        html += '<tr><td>' + esc(x.date) + '</td><td><b style="color:#dc2626;">' + fmtNum(x.count) + '</b></td><td>' + esc(x.note) + '</td>'
+          + '<td><button type="button" class="btn btn-danger btn-sm" data-del="mortalities:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    if (sub === 'deduct') {
+      html += '<div class="form-box"><h4>کسر از موجودی سالن (تحویل مرغ به کارگر، حسابدار، نگهبان و...)</h4>'
+        + '<form data-add-form="deductions"><div class="form-grid">'
+        + '<div class="field"><label>نام گیرنده (جای خالی آزاد)</label><input name="recipient" class="input" placeholder="مثلاً کارگر سالن، حسابدار، مهمان..." required /></div>'
+        + '<div class="field"><label>تعداد مرغ (قطعه)</label><input name="count" class="input" type="number" min="1" required /></div>'
+        + '<div class="field"><label>وزن تقریبی (کیلو - اختیاری)</label><input name="weightKg" class="input" type="number" step="0.1" min="0" /></div>'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>نوع محاسبه</label><select name="mode" class="input"><option value="gift">هدیه / رایگان</option><option value="salary">کسر از حقوق / حساب شخص</option></select></div>'
+        + '<div class="field"><label>مبلغ معادل (در صورت کسر از حقوق)</label><input name="amount" class="input" type="number" min="0" value="0" /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت کسر از سالن</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">سوابق تحویل مرغ به افراد (جمع کسرشده: ' + fmtNum(s.totalDeductCount) + ' قطعه)</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>تاریخ</th><th>نام گیرنده</th><th>تعداد</th><th>وزن (کیلو)</th><th>حالت</th><th>مبلغ کسر از حقوق</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.deductions.length) html += '<tr><td colspan="8" class="empty-row">موردی ثبت نشده است.</td></tr>';
+      c.deductions.forEach(function(x) {
+        html += '<tr><td>' + esc(x.date) + '</td><td><b>' + esc(x.recipient) + '</b></td><td><b>' + fmtNum(x.count) + '</b></td>'
+          + '<td>' + (x.weightKg ? fmtDec(x.weightKg, 1) : '—') + '</td>'
+          + '<td>' + (x.mode === 'salary' ? '<span class="badge b-amber">کسر از حقوق</span>' : '<span class="badge b-green">هدیه / رایگان</span>') + '</td>'
+          + '<td>' + (x.mode === 'salary' ? fmtNum(x.amount) : '—') + '</td><td>' + esc(x.note) + '</td>'
+          + '<td><button type="button" class="btn btn-danger btn-sm" data-del="deductions:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+    return html;
+  }
+
+  /* ==================== TAB: FEED (پلت و انبار دان) ==================== */
+  function renderFeedTab(c, s) {
+    var sub = currentSubTab.feed || 'buy';
+    var html = '<div class="sub-tabs">'
+      + '<button type="button" class="sub-tab ' + (sub === 'buy' ? 'active' : '') + '" data-sub="feed:buy">خرید پلت (به تفکیک شرکت)</button>'
+      + '<button type="button" class="sub-tab ' + (sub === 'use' ? 'active' : '') + '" data-sub="feed:use">ثبت مصرف دان</button>'
+      + '<button type="button" class="sub-tab ' + (sub === 'stock' ? 'active' : '') + '" data-sub="feed:stock">موجودی انبار ۵ مرحله</button>'
+      + '</div>';
+
+    if (sub === 'buy') {
+      html += '<div class="form-box"><h4>ثبت خرید پلت (دان)</h4>'
+        + '<form data-add-form="feedPurchases"><div class="form-grid">'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>کدام شرکت؟</label><input name="company" class="input" placeholder="نام شرکت پلت" required /></div>'
+        + '<div class="field"><label>مرحله پلت</label><select name="stage" class="input">'
+        + FEED_STAGES.map(function(st) { return '<option value="' + st.key + '">' + st.label + '</option>'; }).join('')
+        + '</select></div>'
+        + '<div class="field"><label>مقدار کل (کیلوگرم)</label><input name="qtyKg" class="input" type="number" min="1" required data-auto-calc="feed" /></div>'
+        + '<div class="field"><label>قیمت هر کیلو (تومان)</label><input name="unitPrice" class="input" type="number" min="0" data-auto-calc="feed" /></div>'
+        + '<div class="field"><label>قیمت کل (تومان)</label><input name="totalPrice" class="input" type="number" min="0" required /></div>'
+        + '<div class="field"><label>نوع واریزی / خرید</label><select name="buyType" class="input">' + buyTypeOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>توسط چه کسی؟</label><input name="payer" class="input" placeholder="کارت کشیده / واریزی توسط..." /></div>'
+        + '<div class="field"><label>کارت / صندوق</label><select name="accountId" class="input">' + accOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>وضعیت تسویه</label><select name="payStatus" class="input"><option value="paid">تسویه‌شده</option><option value="debt">بدهکار (نسیه/قسطی)</option><option value="credit">بستانکار</option></select></div>'
+        + '<div class="field"><label>مبلغ پرداخت‌شده فعلی (اختیاری)</label><input name="paidAmount" class="input" type="number" min="0" placeholder="در صورت تسویه کامل خالی بگذارید" /></div>'
+        + '<div class="field"><label>عکس فاکتور</label><input name="invoiceFile" class="input" type="file" accept="image/*" /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت خرید پلت</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">لیست خرید پلت (جمع: ' + fmtNum(s.feedBoughtKg) + ' کیلو | ' + fmtNum(s.feedCost) + ' تومان)</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>تاریخ</th><th>شرکت</th><th>مرحله</th><th>مقدار</th><th>فی</th><th>قیمت کل</th><th>واریزی/خرید</th><th>وضعیت</th><th>فاکتور</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.feedPurchases.length) html += '<tr><td colspan="10" class="empty-row">خرید پلتی ثبت نشده است.</td></tr>';
+      c.feedPurchases.forEach(function(x) {
+        var rem = Math.max(0, num(x.totalPrice) - num(x.paidAmount));
+        html += '<tr><td>' + esc(x.date) + '</td><td><b>' + esc(x.company) + '</b></td><td>' + esc(stageLabel(x.stage)) + '</td>'
+          + '<td>' + fmtNum(x.qtyKg) + ' کیلو</td><td>' + fmtNum(x.unitPrice) + '</td><td><b>' + fmtNum(x.totalPrice) + '</b></td>'
+          + '<td>' + esc(x.buyType) + '<br><small style="color:#64748b;">' + esc(x.payer || accountName(x.accountId)) + '</small></td>'
+          + '<td>' + payStatusBadge(x, false) + '</td><td>' + imgCellHtml(x.invoiceImg) + '</td>'
+          + '<td style="white-space:nowrap;">'
+          + (rem > 0 ? '<button type="button" class="btn btn-warn btn-sm" data-inst="feedPurchases:' + x.id + '">قسط/تسویه</button> ' : '')
+          + '<button type="button" class="btn btn-danger btn-sm" data-del="feedPurchases:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    if (sub === 'use') {
+      html += '<div class="form-box"><h4>ثبت مصرف دان (به تفکیک مرحله)</h4>'
+        + '<form data-add-form="feedUsages"><div class="form-grid">'
+        + '<div class="field"><label>مرحله دان</label><select name="stage" class="input">'
+        + FEED_STAGES.map(function(st) { return '<option value="' + st.key + '">' + st.label + '</option>'; }).join('')
+        + '</select></div>'
+        + '<div class="field"><label>مقدار مصرف (کیلوگرم)</label><input name="qtyKg" class="input" type="number" min="1" required /></div>'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت مصرف دان</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">سوابق مصرف دان (جمع: ' + fmtNum(s.feedUsedKg) + ' کیلوگرم)</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>تاریخ</th><th>مرحله</th><th>مقدار مصرف</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.feedUsages.length) html += '<tr><td colspan="5" class="empty-row">مصرفی ثبت نشده است.</td></tr>';
+      c.feedUsages.forEach(function(x) {
+        html += '<tr><td>' + esc(x.date) + '</td><td><b>' + esc(stageLabel(x.stage)) + '</b></td><td>' + fmtNum(x.qtyKg) + ' کیلو</td><td>' + esc(x.note) + '</td>'
+          + '<td><button type="button" class="btn btn-danger btn-sm" data-del="feedUsages:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    if (sub === 'stock') {
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">تراز انبار پلت ۵ مرحله‌ای</h3><span class="badge b-green">مانده کل: ' + fmtNum(s.totalFeedRemain) + ' کیلو</span></div>'
+        + '<div class="table-wrap"><table><thead><tr><th>مرحله</th><th>مانده از دوره قبل</th><th>خرید این دوره</th><th>مصرف این دوره</th><th>موجودی فعلی</th></tr></thead><tbody>';
+      FEED_STAGES.forEach(function(st) {
+        var o = s.feedInv[st.key];
+        html += '<tr><td><b>' + st.label + '</b></td><td>' + fmtNum(o.carry) + '</td><td>' + fmtNum(o.bought) + '</td><td>' + fmtNum(o.used) + '</td>'
+          + '<td><span class="badge ' + (o.remain > 0 ? 'b-green' : o.remain < 0 ? 'b-red' : 'b-gray') + '">' + fmtNum(o.remain) + ' کیلو</span></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+    return html;
+  }
+
+  /* ==================== TAB: MED & CONSUMABLES ==================== */
+  function renderMedTab(c, s) {
+    var sub = currentSubTab.med || 'medBuy';
+    var html = '<div class="sub-tabs">'
+      + '<button type="button" class="sub-tab ' + (sub === 'medBuy' ? 'active' : '') + '" data-sub="med:medBuy">خرید دارو و دامپزشک</button>'
+      + '<button type="button" class="sub-tab ' + (sub === 'medUse' ? 'active' : '') + '" data-sub="med:medUse">میزان مصرف دارو</button>'
+      + '<button type="button" class="sub-tab ' + (sub === 'cons' ? 'active' : '') + '" data-sub="med:cons">لوازم مصرفی مرغداری</button>'
+      + '</div>';
+
+    if (sub === 'medBuy') {
+      html += '<div class="form-box"><h4>ثبت خرید دارو</h4>'
+        + '<form data-add-form="medPurchases"><div class="form-grid">'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>نوع دارو / واکسن</label><input name="medName" class="input" required /></div>'
+        + '<div class="field"><label>کدام دامپزشک؟</label><input name="vetName" class="input" placeholder="نام دامپزشک / داروخانه" required /></div>'
+        + '<div class="field"><label>مقدار / تعداد</label><input name="qty" class="input" placeholder="مثلاً ۱۰ بسته یا ۲۰ دوز" /></div>'
+        + '<div class="field"><label>قیمت کل (تومان)</label><input name="totalPrice" class="input" type="number" min="0" required /></div>'
+        + '<div class="field"><label>نوع خرید / تسویه</label><select name="buyType" class="input">' + buyTypeOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>پرداخت‌کننده</label><input name="payer" class="input" /></div>'
+        + '<div class="field"><label>کارت / صندوق</label><select name="accountId" class="input">' + accOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>وضعیت</label><select name="payStatus" class="input"><option value="paid">تسویه‌شده</option><option value="debt">بدهکار</option><option value="credit">بستانکار</option></select></div>'
+        + '<div class="field"><label>مبلغ پرداخت‌شده فعلی</label><input name="paidAmount" class="input" type="number" min="0" placeholder="در صورت تسویه کامل خالی" /></div>'
+        + '<div class="field"><label>عکس فاکتور</label><input name="invoiceFile" class="input" type="file" accept="image/*" /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت خرید دارو</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">لیست خرید دارو (جمع: ' + fmtNum(s.medCost) + ' تومان)</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>تاریخ</th><th>نوع دارو</th><th>دامپزشک</th><th>قیمت کل</th><th>نوع خرید</th><th>وضعیت</th><th>فاکتور</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.medPurchases.length) html += '<tr><td colspan="8" class="empty-row">موردی ثبت نشده است.</td></tr>';
+      c.medPurchases.forEach(function(x) {
+        var rem = Math.max(0, num(x.totalPrice) - num(x.paidAmount));
+        html += '<tr><td>' + esc(x.date) + '</td><td><b>' + esc(x.medName) + '</b><br><small>' + esc(x.qty) + '</small></td><td>' + esc(x.vetName) + '</td>'
+          + '<td><b>' + fmtNum(x.totalPrice) + '</b></td><td>' + esc(x.buyType) + '</td><td>' + payStatusBadge(x, false) + '</td>'
+          + '<td>' + imgCellHtml(x.invoiceImg) + '</td><td style="white-space:nowrap;">'
+          + (rem > 0 ? '<button type="button" class="btn btn-warn btn-sm" data-inst="medPurchases:' + x.id + '">قسط/تسویه</button> ' : '')
+          + '<button type="button" class="btn btn-danger btn-sm" data-del="medPurchases:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    if (sub === 'medUse') {
+      html += '<div class="form-box"><h4>ثبت مصرف دارو در سالن</h4>'
+        + '<form data-add-form="medUsages"><div class="form-grid">'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>نوع دارو</label><input name="medName" class="input" required /></div>'
+        + '<div class="field"><label>میزان مصرف دارو</label><input name="amountText" class="input" placeholder="مثلاً ۲ لیتر در تانکر" required /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت مصرف دارو</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">سوابق مصرف دارو</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>تاریخ</th><th>نوع دارو</th><th>میزان مصرف</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.medUsages.length) html += '<tr><td colspan="5" class="empty-row">موردی ثبت نشده است.</td></tr>';
+      c.medUsages.forEach(function(x) {
+        html += '<tr><td>' + esc(x.date) + '</td><td><b>' + esc(x.medName) + '</b></td><td>' + esc(x.amountText) + '</td><td>' + esc(x.note) + '</td>'
+          + '<td><button type="button" class="btn btn-danger btn-sm" data-del="medUsages:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    if (sub === 'cons') {
+      html += '<div class="form-box"><h4>ثبت خرید لوازم مصرفی مرغداری</h4>'
+        + '<form data-add-form="consumables"><div class="form-grid">'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>نوع خرید</label><input name="itemType" class="input" placeholder="پوشال، گازوئیل، لامپ، ضدعفونی..." required /></div>'
+        + '<div class="field"><label>قیمت (تومان)</label><input name="totalPrice" class="input" type="number" min="0" required /></div>'
+        + '<div class="field"><label>نوع تسویه / خرید</label><select name="buyType" class="input">' + buyTypeOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>پرداخت‌کننده</label><input name="payer" class="input" /></div>'
+        + '<div class="field"><label>کارت / صندوق</label><select name="accountId" class="input">' + accOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>وضعیت</label><select name="payStatus" class="input"><option value="paid">تسویه‌شده</option><option value="debt">بدهکار</option><option value="credit">بستانکار</option></select></div>'
+        + '<div class="field"><label>مبلغ پرداخت‌شده فعلی</label><input name="paidAmount" class="input" type="number" min="0" placeholder="در صورت تسویه کامل خالی" /></div>'
+        + '<div class="field"><label>عکس فاکتور</label><input name="invoiceFile" class="input" type="file" accept="image/*" /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت لوازم مصرفی</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">لیست لوازم مصرفی (جمع: ' + fmtNum(s.consCost) + ' تومان)</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>تاریخ</th><th>نوع خرید</th><th>قیمت</th><th>نوع تسویه</th><th>وضعیت</th><th>فاکتور</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.consumables.length) html += '<tr><td colspan="7" class="empty-row">موردی ثبت نشده است.</td></tr>';
+      c.consumables.forEach(function(x) {
+        var rem = Math.max(0, num(x.totalPrice) - num(x.paidAmount));
+        html += '<tr><td>' + esc(x.date) + '</td><td><b>' + esc(x.itemType) + '</b></td><td><b>' + fmtNum(x.totalPrice) + '</b></td>'
+          + '<td>' + esc(x.buyType) + '<br><small>' + esc(x.payer || accountName(x.accountId)) + '</small></td>'
+          + '<td>' + payStatusBadge(x, false) + '</td><td>' + imgCellHtml(x.invoiceImg) + '</td><td style="white-space:nowrap;">'
+          + (rem > 0 ? '<button type="button" class="btn btn-warn btn-sm" data-inst="consumables:' + x.id + '">قسط/تسویه</button> ' : '')
+          + '<button type="button" class="btn btn-danger btn-sm" data-del="consumables:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+    return html;
+  }
+
+  /* ==================== TAB: STAFF & FREIGHT ==================== */
+  function renderStaffTab(c, s) {
+    var sub = currentSubTab.staff || 'staff';
+    var html = '<div class="sub-tabs">'
+      + '<button type="button" class="sub-tab ' + (sub === 'staff' ? 'active' : '') + '" data-sub="staff:staff">پرسنل (کارگر، نگهبان، راننده)</button>'
+      + '<button type="button" class="sub-tab ' + (sub === 'freight' ? 'active' : '') + '" data-sub="staff:freight">هزینه باربری</button>'
+      + '</div>';
+
+    if (sub === 'staff') {
+      html += '<div class="form-box"><h4>ثبت حقوق یا هزینه پرسنل (متفرقه)</h4>'
+        + '<form data-add-form="staff"><div class="form-grid">'
+        + '<div class="field"><label>سمت</label><select name="role" class="input">'
+        + STAFF_ROLES.map(function(r) { return '<option value="' + r + '">' + r + '</option>'; }).join('')
+        + '</select></div>'
+        + '<div class="field"><label>نام شخص</label><input name="personName" class="input" placeholder="نام کارگر / نگهبان / راننده" required /></div>'
+        + '<div class="field"><label>نوع ثبت</label><select name="entryType" class="input"><option value="حقوق">حقوق</option><option value="هزینه">هزینه (خوراک، شارژ، خرجی...)</option></select></div>'
+        + '<div class="field"><label>مبلغ (تومان)</label><input name="totalPrice" class="input" type="number" min="0" required /></div>'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>نوع تسویه</label><select name="buyType" class="input">' + buyTypeOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>کارت / صندوق</label><select name="accountId" class="input">' + accOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>وضعیت</label><select name="payStatus" class="input"><option value="paid">تسویه‌شده</option><option value="debt">بدهکار</option></select></div>'
+        + '<div class="field"><label>مبلغ پرداخت‌شده فعلی</label><input name="paidAmount" class="input" type="number" min="0" placeholder="در صورت تسویه کامل خالی" /></div>'
+        + '<div class="field"><label>عکس فیش / فاکتور</label><input name="invoiceFile" class="input" type="file" accept="image/*" /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت رکورد پرسنل</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">سوابق حقوق و هزینه پرسنل (جمع: ' + fmtNum(s.staffCost) + ' تومان)</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>تاریخ</th><th>سمت / نام</th><th>نوع</th><th>مبلغ</th><th>پرداخت</th><th>وضعیت</th><th>فیش</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.staff.length) html += '<tr><td colspan="8" class="empty-row">موردی ثبت نشده است.</td></tr>';
+      c.staff.forEach(function(x) {
+        var rem = Math.max(0, num(x.totalPrice) - num(x.paidAmount));
+        html += '<tr><td>' + esc(x.date) + '</td><td><b>' + esc(x.role) + '</b><br><small>' + esc(x.personName) + '</small></td>'
+          + '<td><span class="badge ' + (x.entryType === 'حقوق' ? 'b-blue' : 'b-amber') + '">' + esc(x.entryType) + '</span></td>'
+          + '<td><b>' + fmtNum(x.totalPrice) + '</b></td><td>' + esc(x.buyType) + '<br><small>' + esc(accountName(x.accountId)) + '</small></td>'
+          + '<td>' + payStatusBadge(x, false) + '</td><td>' + imgCellHtml(x.invoiceImg) + '</td><td style="white-space:nowrap;">'
+          + (rem > 0 ? '<button type="button" class="btn btn-warn btn-sm" data-inst="staff:' + x.id + '">قسط/تسویه</button> ' : '')
+          + '<button type="button" class="btn btn-danger btn-sm" data-del="staff:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    if (sub === 'freight') {
+      html += '<div class="form-box"><h4>ثبت هزینه باربری</h4>'
+        + '<form data-add-form="freights"><div class="form-grid">'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>مبلغ کرایه (تومان)</label><input name="totalPrice" class="input" type="number" min="0" required /></div>'
+        + '<div class="field"><label>نوع تسویه</label><select name="buyType" class="input">' + buyTypeOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>پرداخت‌کننده</label><input name="payer" class="input" /></div>'
+        + '<div class="field"><label>کارت / صندوق</label><select name="accountId" class="input">' + accOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>وضعیت</label><select name="payStatus" class="input"><option value="paid">تسویه‌شده</option><option value="debt">بدهکار</option></select></div>'
+        + '<div class="field"><label>مبلغ پرداخت‌شده فعلی</label><input name="paidAmount" class="input" type="number" min="0" placeholder="در صورت تسویه کامل خالی" /></div>'
+        + '<div class="field"><label>عکس قبض / فاکتور</label><input name="invoiceFile" class="input" type="file" accept="image/*" /></div>'
+        + '<div class="field"><label>توضیحات باربری</label><input name="note" class="input" placeholder="حمل دان، حمل جوجه..." /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت هزینه باربری</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">سوابق هزینه باربری (جمع: ' + fmtNum(s.freightCost) + ' تومان)</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>تاریخ</th><th>مبلغ کرایه</th><th>نوع تسویه</th><th>وضعیت</th><th>توضیحات</th><th>قبض</th><th>عملیات</th></tr></thead><tbody>';
+      if (!c.freights.length) html += '<tr><td colspan="7" class="empty-row">موردی ثبت نشده است.</td></tr>';
+      c.freights.forEach(function(x) {
+        var rem = Math.max(0, num(x.totalPrice) - num(x.paidAmount));
+        html += '<tr><td>' + esc(x.date) + '</td><td><b>' + fmtNum(x.totalPrice) + '</b></td>'
+          + '<td>' + esc(x.buyType) + '<br><small>' + esc(accountName(x.accountId)) + '</small></td>'
+          + '<td>' + payStatusBadge(x, false) + '</td><td>' + esc(x.note) + '</td><td>' + imgCellHtml(x.invoiceImg) + '</td><td style="white-space:nowrap;">'
+          + (rem > 0 ? '<button type="button" class="btn btn-warn btn-sm" data-inst="freights:' + x.id + '">قسط/تسویه</button> ' : '')
+          + '<button type="button" class="btn btn-danger btn-sm" data-del="freights:' + x.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+    return html;
+  }
+
+  /* ==================== TAB: SALES (فروش مرغ) ==================== */
+  function renderSalesTab(c, s) {
+    var html = '<div class="form-box"><h4>ثبت فاکتور فروش مرغ (کسر خودکار از موجودی سالن)</h4>'
+      + '<form data-add-form="sales"><div class="form-grid">'
+      + '<div class="field"><label>تاریخ فروش</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+      + '<div class="field"><label>خریدار</label><input name="buyer" class="input" placeholder="نام خریدار / کشتارگاه" required /></div>'
+      + '<div class="field"><label>تعداد مرغ (قطعه)</label><input name="count" class="input" type="number" min="1" required /></div>'
+      + '<div class="field"><label>وزن خالص (کیلوگرم)</label><input name="weightKg" class="input" type="number" step="0.1" min="0.1" required data-auto-calc="sale" /></div>'
+      + '<div class="field"><label>قیمت واحد هر کیلو (تومان)</label><input name="unitPrice" class="input" type="number" min="1" required data-auto-calc="sale" /></div>'
+      + '<div class="field"><label>قیمت کل (خودکار - تومان)</label><input name="totalPrice" class="input" type="number" min="0" required /></div>'
+      + '<div class="field"><label>نوع فروش / دریافت</label><select name="buyType" class="input">' + buyTypeOptionsHtml() + '</select></div>'
+      + '<div class="field"><label>واریز به کارت / صندوق</label><select name="accountId" class="input">' + accOptionsHtml() + '</select></div>'
+      + '<div class="field"><label>وضعیت دریافت پول</label><select name="payStatus" class="input"><option value="paid">تسویه‌شده کامل</option><option value="credit">طلبکار (نسیه / علی‌الحساب)</option></select></div>'
+      + '<div class="field"><label>مبلغ دریافت‌شده فعلی (اختیاری)</label><input name="paidAmount" class="input" type="number" min="0" placeholder="در صورت تسویه کامل خالی" /></div>'
+      + '<div class="field"><label>شماره ماشین (پلاک)</label><input name="plate" class="input" placeholder="مثلاً ۶۲ ع ۴۵۲ ایران ۷۲" /></div>'
+      + '<div class="field"><label>تلفن راننده</label><input name="driverPhone" class="input" dir="ltr" style="text-align:right;" placeholder="0911..." /></div>'
+      + '<div class="field"><label>توضیحات راننده</label><input name="driverNote" class="input" /></div>'
+      + '<div class="field"><label>عکس فاکتور / قبض باسکول</label><input name="invoiceFile" class="input" type="file" accept="image/*" /></div>'
+      + '</div><button type="submit" class="btn btn-primary">ثبت فروش مرغ</button></form></div>';
+
+    html += '<div class="card"><div class="card-head"><h3 class="card-title">لیست فروش‌های دوره (جمع: ' + fmtNum(s.soldCount) + ' قطعه | ' + fmtDec(s.soldWeight, 1) + ' کیلو | ' + fmtNum(s.totalSales) + ' تومان)</h3></div><div class="table-wrap"><table>'
+      + '<thead><tr><th>تاریخ</th><th>خریدار</th><th>تعداد / وزن</th><th>فی / قیمت کل</th><th>ماشین و راننده</th><th>وضعیت دریافت</th><th>باسکول</th><th>عملیات</th></tr></thead><tbody>';
+    if (!c.sales.length) html += '<tr><td colspan="8" class="empty-row">فروشی ثبت نشده است.</td></tr>';
+    c.sales.forEach(function(x) {
+      var rem = Math.max(0, num(x.totalPrice) - num(x.paidAmount));
+      html += '<tr><td>' + esc(x.date) + '</td><td><b>' + esc(x.buyer) + '</b><br><small>' + esc(x.buyType) + '</small></td>'
+        + '<td>' + fmtNum(x.count) + ' قطعه<br><b>' + fmtDec(x.weightKg, 1) + ' کیلو</b></td>'
+        + '<td>فی: ' + fmtNum(x.unitPrice) + '<br><b style="color:#047857;">' + fmtNum(x.totalPrice) + '</b></td>'
+        + '<td>' + esc(x.plate || '—') + '<br><small>' + esc(x.driverPhone) + ' ' + esc(x.driverNote) + '</small></td>'
+        + '<td>' + payStatusBadge(x, true) + '</td><td>' + imgCellHtml(x.invoiceImg) + '</td><td style="white-space:nowrap;">'
+        + (rem > 0 ? '<button type="button" class="btn btn-warn btn-sm" data-inst="sales:' + x.id + '">دریافت قسط</button> ' : '')
+        + '<button type="button" class="btn btn-danger btn-sm" data-del="sales:' + x.id + '">حذف</button></td></tr>';
+    });
+    html += '</tbody></table></div></div>';
+    return html;
+  }
+
+  /* ==================== TAB: ACCOUNTING (حسابداری، اقساط، چک، کارت‌ها) ==================== */
+  function renderAccountingTab(c, s) {
+    var sub = currentSubTab.acc || 'open';
+    var html = '<div class="sub-tabs">'
+      + '<button type="button" class="sub-tab ' + (sub === 'open' ? 'active' : '') + '" data-sub="acc:open">فاکتورهای باز و اقساط</button>'
+      + '<button type="button" class="sub-tab ' + (sub === 'checks' ? 'active' : '') + '" data-sub="acc:checks">دفتر چک‌ها</button>'
+      + '<button type="button" class="sub-tab ' + (sub === 'cards' ? 'active' : '') + '" data-sub="acc:cards">تراز کارت‌ها و تنخواه</button>'
+      + '</div>';
+
+    if (sub === 'open') {
+      var openList = [];
+      var colMap = [
+        { col: 'chicks', title: 'خرید جوجه', nameFn: function(x) { return x.breed; }, sale: false },
+        { col: 'feedPurchases', title: 'خرید پلت', nameFn: function(x) { return x.company + ' (' + stageLabel(x.stage) + ')'; }, sale: false },
+        { col: 'medPurchases', title: 'خرید دارو', nameFn: function(x) { return x.medName + ' - ' + x.vetName; }, sale: false },
+        { col: 'consumables', title: 'لوازم مصرفی', nameFn: function(x) { return x.itemType; }, sale: false },
+        { col: 'staff', title: 'پرسنل', nameFn: function(x) { return x.role + ' - ' + x.personName; }, sale: false },
+        { col: 'freights', title: 'باربری', nameFn: function(x) { return x.note || 'کرایه بار'; }, sale: false },
+        { col: 'sales', title: 'فروش مرغ', nameFn: function(x) { return x.buyer; }, sale: true }
+      ];
+      colMap.forEach(function(m) {
+        (c[m.col] || []).forEach(function(item) {
+          var rem = Math.max(0, num(item.totalPrice) - num(item.paidAmount));
+          if (rem > 0) openList.push({ col: m.col, cat: m.title, title: m.nameFn(item), sale: m.sale, item: item, rem: rem });
+        });
+      });
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">فاکتورهای تسویه‌نشده (بدهی‌ها و طلب‌ها)</h3>'
+        + '<div><span class="badge b-red">بدهی باز: ' + fmtNum(s.openDebt) + '</span> <span class="badge b-blue">طلب باز: ' + fmtNum(s.openReceivable) + '</span></div></div>'
+        + '<div class="table-wrap"><table><thead><tr><th>بخش</th><th>شرح / طرف حساب</th><th>تاریخ</th><th>مبلغ کل</th><th>پرداخت/دریافت‌شده</th><th>مانده</th><th>عملیات</th></tr></thead><tbody>';
+      if (!openList.length) html += '<tr><td colspan="7" class="empty-row">همه فاکتورهای این دوره تسویه شده‌اند 🎉</td></tr>';
+      openList.forEach(function(row) {
+        html += '<tr><td><span class="badge ' + (row.sale ? 'b-green' : 'b-amber') + '">' + row.cat + '</span></td>'
+          + '<td><b>' + esc(row.title) + '</b></td><td>' + esc(row.item.date) + '</td><td>' + fmtNum(row.item.totalPrice) + '</td>'
+          + '<td>' + fmtNum(row.item.paidAmount) + '</td><td><b style="color:' + (row.sale ? '#1d4ed8' : '#dc2626') + ';">' + fmtNum(row.rem) + '</b></td>'
+          + '<td><button type="button" class="btn btn-primary btn-sm" data-inst="' + row.col + ':' + row.item.id + '">ثبت قسط / تسویه</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    if (sub === 'checks') {
+      html += '<div class="form-box"><h4>ثبت چک جدید (پرداختی یا دریافتی)</h4>'
+        + '<form data-add-form="checks"><div class="form-grid">'
+        + '<div class="field"><label>نوع چک</label><select name="direction" class="input"><option value="payable">چک پرداختی (ما داده‌ایم)</option><option value="receivable">چک دریافتی (از خریدار گرفته‌ایم)</option></select></div>'
+        + '<div class="field"><label>شماره چک / صیادی</label><input name="checkNo" class="input" required /></div>'
+        + '<div class="field"><label>تاریخ سررسید</label><input name="dueDate" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>مبلغ (تومان)</label><input name="amount" class="input" type="number" min="1" required /></div>'
+        + '<div class="field"><label>در وجه / از طرف</label><input name="party" class="input" required /></div>'
+        + '<div class="field"><label>نام بانک</label><input name="bank" class="input" placeholder="مثلاً کشاورزی" /></div>'
+        + '<div class="field"><label>حساب مرتبط هنگام پاس شدن</label><select name="accountId" class="input">' + accOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>عکس چک</label><input name="invoiceFile" class="input" type="file" accept="image/*" /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت چک</button></form></div>';
+
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">دفتر چک‌های دوره</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>نوع</th><th>سررسید</th><th>شماره / بانک</th><th>طرف حساب</th><th>مبلغ</th><th>وضعیت</th><th>تصویر</th><th>تغییر وضعیت / حذف</th></tr></thead><tbody>';
+      if (!c.checks.length) html += '<tr><td colspan="8" class="empty-row">چکی ثبت نشده است.</td></tr>';
+      c.checks.forEach(function(ch) {
+        var stBadge = ch.status === 'cleared' ? '<span class="badge b-green">پاس‌شده</span>'
+          : ch.status === 'bounced' ? '<span class="badge b-red">برگشتی</span>'
+          : '<span class="badge b-amber">در جریان</span>';
+        html += '<tr><td>' + (ch.direction === 'payable' ? '<span class="badge b-red">پرداختی</span>' : '<span class="badge b-blue">دریافتی</span>') + '</td>'
+          + '<td><b>' + esc(ch.dueDate) + '</b></td><td>' + esc(ch.checkNo) + '<br><small>' + esc(ch.bank) + '</small></td>'
+          + '<td>' + esc(ch.party) + '<br><small>' + esc(ch.note) + '</small></td><td><b>' + fmtNum(ch.amount) + '</b></td>'
+          + '<td>' + stBadge + '</td><td>' + imgCellHtml(ch.invoiceImg) + '</td><td style="white-space:nowrap;">'
+          + (ch.status !== 'cleared' ? '<button type="button" class="btn btn-outline btn-sm" data-chk-status="' + ch.id + ':cleared">پاس شد</button> ' : '')
+          + (ch.status === 'pending' ? '<button type="button" class="btn btn-warn btn-sm" data-chk-status="' + ch.id + ':bounced">برگشتی</button> ' : '')
+          + '<button type="button" class="btn btn-danger btn-sm" data-del="checks:' + ch.id + '">حذف</button></td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+    }
+
+    if (sub === 'cards') {
+      var balances = calcAccountBalances();
+      html += '<div class="card"><div class="card-head"><h3 class="card-title">تراز زنده کارت‌ها و صندوق</h3></div><div class="table-wrap"><table>'
+        + '<thead><tr><th>نام کارت / صندوق</th><th>موجودی اولیه</th><th>ورودی‌ها</th><th>خروجی‌ها</th><th>موجودی فعلی (تومان)</th></tr></thead><tbody>';
+      balances.forEach(function(b) {
+        html += '<tr><td><b>' + esc(b.name) + '</b></td><td>' + fmtNum(b.initial) + '</td>'
+          + '<td style="color:#047857;">+' + fmtNum(b.inAmt) + '</td><td style="color:#dc2626;">-' + fmtNum(b.outAmt) + '</td>'
+          + '<td style="font-weight:800; font-size:14px; color:' + (b.balance >= 0 ? '#047857' : '#dc2626') + ';">' + fmtNum(b.balance) + '</td></tr>';
+      });
+      html += '</tbody></table></div></div>';
+
+      html += '<div class="two-col">';
+      html += '<div class="form-box"><h4>شارژ تنخواه / جابجایی بین کارت‌ها</h4>'
+        + '<form id="transferForm"><div class="form-grid">'
+        + '<div class="field"><label>نوع عملیات</label><select name="type" class="input"><option value="deposit">واریز سرمایه / شارژ کارت</option><option value="transfer">کارت‌به‌کارت (انتقال بین دو کارت)</option><option value="withdraw">برداشت شخصی</option></select></div>'
+        + '<div class="field"><label>از کارت (در انتقال/برداشت)</label><select name="fromId" class="input">' + accOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>به کارت (در واریز/انتقال)</label><select name="toId" class="input">' + accOptionsHtml() + '</select></div>'
+        + '<div class="field"><label>مبلغ (تومان)</label><input name="amount" class="input" type="number" min="1" required /></div>'
+        + '<div class="field"><label>تاریخ</label><input name="date" class="input" value="' + todayJalali() + '" required /></div>'
+        + '<div class="field"><label>توضیحات</label><input name="note" class="input" placeholder="شارژ تنخواه حسابدار..." /></div>'
+        + '</div><button type="submit" class="btn btn-primary">ثبت تراکنش کارت</button></form></div>';
+
+      html += '<div class="form-box"><h4>افزودن کارت یا شخص جدید</h4>'
+        + '<form id="addAccForm"><div class="form-grid">'
+        + '<div class="field"><label>نام کارت / شخص</label><input name="name" class="input" placeholder="مثلاً کارت شریک" required /></div>'
+        + '<div class="field"><label>موجودی اولیه (تومان)</label><input name="initial" class="input" type="number" value="0" /></div>'
+        + '</div><button type="submit" class="btn btn-outline">افزودن حساب جدید</button></form></div>';
+      html += '</div>';
+
+      if (state.transfers && state.transfers.length) {
+        html += '<div class="card"><div class="card-head"><h3 class="card-title">تاریخچه جابجایی‌ها و شارژ تنخواه</h3></div><div class="table-wrap"><table>'
+          + '<thead><tr><th>تاریخ</th><th>نوع</th><th>شرح</th><th>مبلغ</th><th>توضیحات</th><th>عملیات</th></tr></thead><tbody>';
+        state.transfers.forEach(function(t) {
+          var desc = t.type === 'deposit' ? ('واریز به ' + accountName(t.toId))
+            : t.type === 'withdraw' ? ('برداشت از ' + accountName(t.fromId))
+            : (accountName(t.fromId) + ' ← ' + accountName(t.toId));
+          html += '<tr><td>' + esc(t.date) + '</td><td><span class="badge b-blue">' + (t.type === 'deposit' ? 'شارژ' : t.type === 'withdraw' ? 'برداشت' : 'انتقال') + '</span></td>'
+            + '<td>' + esc(desc) + '</td><td><b>' + fmtNum(t.amount) + '</b></td><td>' + esc(t.note) + '</td>'
+            + '<td><button type="button" class="btn btn-danger btn-sm" data-del-transfer="' + t.id + '">حذف</button></td></tr>';
+        });
+        html += '</tbody></table></div></div>';
+      }
+    }
+    return html;
+  }
+
+  /* ==================== RENDER APP SHELL ==================== */
+  function renderTabs() {
+    var tabs = [{ id: 'dashboard', label: '📊 داشبورد و آمار کلی' }];
+    if (currentRole === 'hesabdar') {
+      tabs.push(
+        { id: 'flock', label: '🐥 گله، وزن و تلفات' },
+        { id: 'feed', label: '🌾 پلت و انبار دان' },
+        { id: 'med', label: '💊 دارو و لوازم مصرفی' },
+        { id: 'staff', label: '👷 پرسنل و باربری' },
+        { id: 'sales', label: '💰 فروش مرغ' },
+        { id: 'accounting', label: '🧾 اقساط، چک و کارت‌ها' }
+      );
+    } else {
+      currentTab = 'dashboard';
+    }
+    var html = tabs.map(function(t) {
+      return '<button type="button" class="tab-btn ' + (currentTab === t.id ? 'active' : '') + '" data-tab="' + t.id + '">' + t.label + '</button>';
+    }).join('');
+    document.getElementById('mainTabs').innerHTML = html;
+  }
+
+  function renderApp() {
+    var c = activeCycle();
+    var s = calcCycleStats(c);
+
+    document.getElementById('roleBadgeText').textContent = currentRole === 'modir'
+      ? 'خوش آمدید، مدیر (آمار کلی)' : 'خوش آمدید، حسابدار (دسترسی کامل)';
+
+    document.getElementById('hesabdarCycleTools').classList.toggle('hidden', currentRole !== 'hesabdar');
+
+    var sel = document.getElementById('cycleSelect');
+    sel.innerHTML = state.cycles.map(function(cy) {
+      return '<option value="' + esc(cy.id) + '"' + (cy.id === c.id ? ' selected' : '') + '>' + esc(cy.name) + ' (' + esc(cy.startDate) + ')</option>';
+    }).join('');
+
+    var badge = document.getElementById('cycleStatusBadge');
+    badge.textContent = c.status === 'closed' ? 'آرشیوشده' : 'فعال';
+    badge.className = 'badge ' + (c.status === 'closed' ? 'b-gray' : 'b-green');
+
+    renderTabs();
+
+    var content = '';
+    if (currentTab === 'dashboard' || currentRole === 'modir') content = renderDashboard(c, s);
+    else if (currentTab === 'flock') content = renderFlockTab(c, s);
+    else if (currentTab === 'feed') content = renderFeedTab(c, s);
+    else if (currentTab === 'med') content = renderMedTab(c, s);
+    else if (currentTab === 'staff') content = renderStaffTab(c, s);
+    else if (currentTab === 'sales') content = renderSalesTab(c, s);
+    else if (currentTab === 'accounting') content = renderAccountingTab(c, s);
+
+    document.getElementById('mainContent').innerHTML = content;
+  }
+
+  /* ==================== AUTH & LOGIN ==================== */
+  function updateLoginHint() {
+    var box = document.getElementById('loginHintBox');
+    if (!box || !state || !state.auth) return;
+    if (state.auth.modir.changed && state.auth.hesabdar.changed) {
+      box.classList.add('hidden');
+    } else {
+      box.classList.remove('hidden');
+    }
+  }
+
+  function showAppFor(role) {
+    currentRole = role;
+    currentTab = 'dashboard';
+    try { sessionStorage.setItem(SESSION_KEY, role); } catch (e) {}
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    renderApp();
+  }
+
+  function logout() {
+    currentRole = null;
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+    document.getElementById('loginPass').value = '';
+    updateLoginHint();
+  }
+
+  /* ==================== INSTALLMENT MODAL ==================== */
+  function openInstallmentModal(col, id) {
+    var c = activeCycle();
+    var list = c[col] || [];
+    var item = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) item = list[i];
+    if (!item) return;
+
+    var isSale = col === 'sales';
+    var total = num(item.totalPrice);
+    var paid = num(item.paidAmount);
+    var rem = Math.max(0, total - paid);
+
+    document.getElementById('instTitle').textContent = isSale ? 'ثبت دریافت قسط فروش' : 'ثبت پرداخت قسط / تسویه فاکتور';
+    document.getElementById('instCollection').value = col;
+    document.getElementById('instItemId').value = id;
+    document.getElementById('instAmount').value = rem;
+    document.getElementById('instAmount').max = rem;
+    document.getElementById('instDate').value = todayJalali();
+    document.getElementById('instAccount').innerHTML = accOptionsHtml(item.accountId);
+    document.getElementById('instNote').value = '';
+
+    document.getElementById('instSummary').innerHTML =
+      '<div><b>مبلغ کل:</b> ' + fmtNum(total) + ' تومان</div>'
+      + '<div><b>پرداخت/دریافت‌شده تا الان:</b> ' + fmtNum(paid) + ' تومان</div>'
+      + '<div style="color:#dc2626;"><b>مانده باقی‌مانده:</b> ' + fmtNum(rem) + ' تومان</div>';
+
+    var hist = '';
+    if (item.payments && item.payments.length) {
+      hist = '<div style="font-weight:700; font-size:12.5px; margin-bottom:6px;">تاریخچه اقساط ثبت‌شده:</div>';
+      item.payments.forEach(function(p) {
+        hist += '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:7px 10px; margin-bottom:5px; font-size:12px;">'
+          + '<b>' + fmtNum(p.amount) + ' تومان</b> — ' + esc(p.date) + ' (' + esc(accountName(p.accountId)) + ') ' + esc(p.note) + '</div>';
+      });
+    }
+    document.getElementById('instHistory').innerHTML = hist;
+    openModal('installmentModal');
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  function bindEvents() {
+    // Password eye toggle
+    document.getElementById('toggleLoginPass').addEventListener('click', function() {
+      var inp = document.getElementById('loginPass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    // Login form
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var u = toEnDigits(document.getElementById('loginUser').value).trim().toLowerCase();
+      var p = toEnDigits(document.getElementById('loginPass').value);
+      var errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+
+      if (u !== 'modir' && u !== 'hesabdar') {
+        errEl.textContent = 'نام کاربری نامعتبر است. (از modir یا hesabdar استفاده کنید)';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (hashPass(u, p) !== state.auth[u].hash) {
+        errEl.textContent = 'رمز عبور اشتباه است.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      showAppFor(u);
+    });
+
+    // Supabase settings modal removed from UI (pre-configured)
+
+
+
+    document.getElementById('btnSyncNow').addEventListener('click', function() {
+      if (supaCfg && supaCfg.url) pullFromSupabase(false);
+    });
+
+    // Close modals
+    document.addEventListener('click', function(e) {
+      var closeBtn = e.target.closest('[data-close]');
+      if (closeBtn) closeModal(closeBtn.getAttribute('data-close'));
+      if (e.target.classList.contains('modal-backdrop')) e.target.classList.add('hidden');
+    });
+
+    // Logout & Print
+    document.getElementById('btnLogout').addEventListener('click', logout);
+    document.getElementById('btnPrintReport').addEventListener('click', function() { window.print(); });
+
+    // Change Password (independent for each role)
+    document.getElementById('btnOpenPwd').addEventListener('click', function() {
+      document.getElementById('pwdModalTitle').textContent = 'تغییر رمز عبور (' + (currentRole === 'modir' ? 'مدیر' : 'حسابدار') + ')';
+      document.getElementById('oldPwd').value = '';
+      document.getElementById('newPwd').value = '';
+      document.getElementById('confirmPwd').value = '';
+      document.getElementById('pwdErr').classList.add('hidden');
+      openModal('pwdModal');
+    });
+
+    document.getElementById('pwdForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var oldP = toEnDigits(document.getElementById('oldPwd').value);
+      var newP = toEnDigits(document.getElementById('newPwd').value);
+      var cnfP = toEnDigits(document.getElementById('confirmPwd').value);
+      var err = document.getElementById('pwdErr');
+      err.classList.add('hidden');
+
+      if (hashPass(currentRole, oldP) !== state.auth[currentRole].hash) {
+        err.textContent = 'رمز عبور فعلی نادرست است.'; err.classList.remove('hidden'); return;
+      }
+      if (newP.length < 4) {
+        err.textContent = 'رمز جدید باید حداقل ۴ کاراکتر باشد.'; err.classList.remove('hidden'); return;
+      }
+      if (newP !== cnfP) {
+        err.textContent = 'رمز جدید و تکرار آن یکسان نیستند.'; err.classList.remove('hidden'); return;
+      }
+      state.auth[currentRole].hash = hashPass(currentRole, newP);
+      state.auth[currentRole].changed = true;
+      saveState();
+      closeModal('pwdModal');
+      showToast('رمز عبور شما با موفقیت تغییر یافت و ذخیره شد');
+    });
+
+    // Cycle selector
+    document.getElementById('cycleSelect').addEventListener('change', function(e) {
+      state.activeCycleId = e.target.value;
+      saveState();
+      renderApp();
+    });
+
+    // New Cycle
+    document.getElementById('btnNewCycle').addEventListener('click', function() {
+      document.getElementById('newCycleName').value = '';
+      document.getElementById('newCycleDate').value = todayJalali();
+      openModal('cycleModal');
+    });
+
+    document.getElementById('newCycleForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var prev = activeCycle();
+      var prevStats = calcCycleStats(prev);
+      var carryFeed = { superstarter: 0, starter: 0, grower1: 0, grower2: 0, finisher: 0 };
+      if (document.getElementById('carryFeedChk').checked) {
+        FEED_STAGES.forEach(function(st) {
+          carryFeed[st.key] = Math.max(0, prevStats.feedInv[st.key].remain);
+        });
+      }
+      var carryChecks = [];
+      if (document.getElementById('carryChecksChk').checked) {
+        prev.checks.forEach(function(ch) {
+          if (ch.status === 'pending') carryChecks.push(JSON.parse(JSON.stringify(ch)));
+        });
+      }
+      if (document.getElementById('closePrevChk').checked) prev.status = 'closed';
+
+      var nc = {
+        id: uid(),
+        name: document.getElementById('newCycleName').value.trim(),
+        startDate: document.getElementById('newCycleDate').value.trim(),
+        status: 'active', isDemo: false, carryFeed: carryFeed,
+        chicks: [], weights: [], mortalities: [], deductions: [],
+        feedPurchases: [], feedUsages: [], medPurchases: [], medUsages: [],
+        consumables: [], staff: [], freights: [], sales: [], checks: carryChecks
+      };
+      state.cycles.unshift(nc);
+      state.activeCycleId = nc.id;
+      saveState();
+      closeModal('cycleModal');
+      renderApp();
+      showToast('دوره جدید با موفقیت ساخته شد');
+    });
+
+    // Backup / Restore / Clear Demo
+    document.getElementById('btnExportJson').addEventListener('click', function() {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tooskola-backup-' + todayJalali().replace(/\//g, '-') + '.json';
+      a.click();
+      showToast('فایل بکاپ دانلود شد');
+    });
+
+    document.getElementById('btnImportJson').addEventListener('click', function() {
+      document.getElementById('importFileInput').click();
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', function(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var parsed = JSON.parse(ev.target.result);
+          if (!parsed.cycles || !parsed.auth) throw new Error('ساختار فایل معتبر نیست');
+          state = parsed;
+          saveState();
+          renderApp();
+          showToast('فایل بکاپ با موفقیت بازیابی شد');
+        } catch (err) {
+          showToast('خطا در خواندن فایل بکاپ');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnClearDemo').addEventListener('click', function() {
+      if (!confirm('همه اطلاعات نمونه پاک شده و یک دوره تمیز و خالی ایجاد می‌شود (رمزهای عبور حفظ می‌شوند). مطمئنید؟')) return;
+      var keepAuth = state.auth;
+      state = createDefaultState(true);
+      state.auth = keepAuth;
+      saveState();
+      renderApp();
+      showToast('داده‌های نمونه پاک شد و سیستم آماده کار واقعی است');
+    });
+
+    // Installment Submit
+    document.getElementById('instForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var col = document.getElementById('instCollection').value;
+      var id = document.getElementById('instItemId').value;
+      var amt = num(document.getElementById('instAmount').value);
+      var dt = document.getElementById('instDate').value.trim();
+      var acc = document.getElementById('instAccount').value;
+      var note = document.getElementById('instNote').value.trim();
+      var c = activeCycle();
+      var item = null;
+      (c[col] || []).forEach(function(x) { if (x.id === id) item = x; });
+      if (!item || amt <= 0) return;
+
+      item.payments = item.payments || [];
+      item.payments.push({ id: uid(), date: dt, amount: amt, accountId: acc, note: note });
+      item.paidAmount = Math.min(num(item.totalPrice), num(item.paidAmount) + amt);
+      if (item.paidAmount >= num(item.totalPrice)) item.payStatus = 'paid';
+
+      saveState();
+      closeModal('installmentModal');
+      renderApp();
+      showToast('پرداخت قسط ثبت و تراز کارت‌ها بروزرسانی شد');
+    });
+
+    // Main Tabs click
+    document.getElementById('mainTabs').addEventListener('click', function(e) {
+      var btn = e.target.closest('[data-tab]');
+      if (!btn) return;
+      currentTab = btn.getAttribute('data-tab');
+      renderApp();
+    });
+
+    // Delegated events inside mainContent
+    var mc = document.getElementById('mainContent');
+
+    mc.addEventListener('click', function(e) {
+      var subBtn = e.target.closest('[data-sub]');
+      if (subBtn) {
+        var parts = subBtn.getAttribute('data-sub').split(':');
+        currentSubTab[parts[0]] = parts[1];
+        renderApp();
+        return;
+      }
+
+      var imgEl = e.target.closest('[data-preview-img]');
+      if (imgEl) {
+        document.getElementById('lightboxImg').src = imgEl.getAttribute('src');
+        openModal('imgModal');
+        return;
+      }
+
+      var instBtn = e.target.closest('[data-inst]');
+      if (instBtn && currentRole === 'hesabdar') {
+        var ip = instBtn.getAttribute('data-inst').split(':');
+        openInstallmentModal(ip[0], ip[1]);
+        return;
+      }
+
+      var delBtn = e.target.closest('[data-del]');
+      if (delBtn && currentRole === 'hesabdar') {
+        if (!confirm('این مورد حذف شود؟')) return;
+        var dp = delBtn.getAttribute('data-del').split(':');
+        var c = activeCycle();
+        c[dp[0]] = (c[dp[0]] || []).filter(function(x) { return x.id !== dp[1]; });
+        saveState();
+        renderApp();
+        showToast('حذف شد');
+        return;
+      }
+
+      var chkBtn = e.target.closest('[data-chk-status]');
+      if (chkBtn && currentRole === 'hesabdar') {
+        var cp = chkBtn.getAttribute('data-chk-status').split(':');
+        var c2 = activeCycle();
+        c2.checks.forEach(function(ch) { if (ch.id === cp[0]) ch.status = cp[1]; });
+        saveState();
+        renderApp();
+        showToast('وضعیت چک بروزرسانی شد');
+        return;
+      }
+
+      var delTr = e.target.closest('[data-del-transfer]');
+      if (delTr && currentRole === 'hesabdar') {
+        if (!confirm('این تراکنش حذف شود؟')) return;
+        var tid = delTr.getAttribute('data-del-transfer');
+        state.transfers = (state.transfers || []).filter(function(t) { return t.id !== tid; });
+        saveState();
+        renderApp();
+        showToast('تراکنش حذف شد');
+      }
+    });
+
+    // Auto-calculate totalPrice for chicks, feed, sales
+    mc.addEventListener('input', function(e) {
+      var calcType = e.target.getAttribute('data-auto-calc');
+      if (!calcType) return;
+      var form = e.target.closest('form');
+      if (!form) return;
+      var qtyName = calcType === 'chk' ? 'count' : (calcType === 'feed' ? 'qtyKg' : 'weightKg');
+      var q = num(form.elements[qtyName] && form.elements[qtyName].value);
+      var u = num(form.elements.unitPrice && form.elements.unitPrice.value);
+      if (q > 0 && u > 0 && form.elements.totalPrice) {
+        form.elements.totalPrice.value = Math.round(q * u);
+      }
+    });
+
+    // Form submissions inside mainContent
+    mc.addEventListener('submit', function(e) {
+      if (currentRole !== 'hesabdar') return;
+      var form = e.target;
+
+      // Transfer form
+      if (form.id === 'transferForm') {
+        e.preventDefault();
+        state.transfers = state.transfers || [];
+        state.transfers.unshift({
+          id: uid(),
+          type: form.elements.type.value,
+          fromId: form.elements.fromId.value,
+          toId: form.elements.toId.value,
+          amount: num(form.elements.amount.value),
+          date: form.elements.date.value.trim(),
+          note: form.elements.note.value.trim()
+        });
+        saveState();
+        renderApp();
+        showToast('تراکنش کارت ثبت شد');
+        return;
+      }
+
+      // Add Account form
+      if (form.id === 'addAccForm') {
+        e.preventDefault();
+        state.accounts.push({
+          id: uid(),
+          name: form.elements.name.value.trim(),
+          initial: num(form.elements.initial.value)
+        });
+        saveState();
+        renderApp();
+        showToast('حساب جدید اضافه شد');
+        return;
+      }
+
+      var col = form.getAttribute('data-add-form');
+      if (!col) return;
+      e.preventDefault();
+
+      var fileInput = form.elements.invoiceFile;
+      var file = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+
+      compressImage(file, function(imgData) {
+        var c = activeCycle();
+        var rec = { id: uid() };
+        var els = form.elements;
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          if (!el.name || el.name === 'invoiceFile') continue;
+          if (el.type === 'number') rec[el.name] = num(el.value);
+          else rec[el.name] = el.value.trim();
+        }
+        if (fileInput) rec.invoiceImg = imgData;
+
+        // Normalize paidAmount for financial collections
+        var finCols = ['chicks', 'feedPurchases', 'medPurchases', 'consumables', 'staff', 'freights', 'sales'];
+        if (finCols.indexOf(col) !== -1) {
+          rec.payments = [];
+          if (rec.payStatus === 'paid') {
+            rec.paidAmount = num(rec.totalPrice);
+          } else {
+            var rawPaid = els.paidAmount && els.paidAmount.value !== '' ? num(els.paidAmount.value) : 0;
+            rec.paidAmount = Math.min(num(rec.totalPrice), rawPaid);
+            if (rec.paidAmount >= num(rec.totalPrice) && num(rec.totalPrice) > 0) rec.payStatus = 'paid';
+          }
+        }
+        if (col === 'checks') rec.status = 'pending';
+
+        c[col] = c[col] || [];
+        c[col].unshift(rec);
+        saveState();
+        renderApp();
+        showToast('اطلاعات با موفقیت ثبت شد');
+      });
+    });
+
+    // Visibility sync
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden && supaCfg && supaCfg.url) pullFromSupabase(true);
+    });
+  }
+
+  /* ==================== INIT ==================== */
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      loadState();
+      loadSupaCfg();
+      bindEvents();
+      updateLoginHint();
+      startSyncPolling();
+      var savedRole = null;
+      try { savedRole = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+      if (savedRole === 'modir' || savedRole === 'hesabdar') {
+        showAppFor(savedRole);
+      }
+    } catch (err) {
+      alert('خطای راه‌اندازی برنامه: ' + err.message);
+    }
+  });
+})();
+</script>
+</body>
+</html>
